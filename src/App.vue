@@ -1,21 +1,25 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { X } from 'lucide-vue-next'
 import { useArmyList } from './composables/useArmyList'
+import { useApiKey } from './composables/useApiKey'
 import { useDeckOrchestration } from './composables/useDeckOrchestration'
 import { usePrintMode } from './composables/usePrintMode'
 import { useSidebarState } from './composables/useSidebarState'
 import AppSidebar from './components/AppSidebar.vue'
+import ApiKeyGate from './components/ApiKeyGate.vue'
 import UnitCardFront from './components/UnitCardFront.vue'
 import UnitCardBack from './components/UnitCardBack.vue'
 
-import { computed } from 'vue'
-
 const CARDS_PER_PAGE = 8
 
+const { apiKey, apiError } = useApiKey()
 const { cards } = useArmyList()
 const { restoreActiveDeck, showTierBorders } = useDeckOrchestration()
 const { plain } = usePrintMode()
 const { collapsed } = useSidebarState()
+const router = useRouter()
 
 const printPages = computed(() => {
 	const pages: (typeof cards.value)[] = []
@@ -25,37 +29,89 @@ const printPages = computed(() => {
 	return pages
 })
 
+function dismissError() {
+	router.push('/settings')
+	apiError.value = ''
+}
+
 onMounted(() => {
 	restoreActiveDeck()
 })
 </script>
 
 <template>
-	<div class="layout no-print" :class="{ 'sidebar-collapsed': collapsed }">
-		<AppSidebar />
-		<main class="main-content">
-			<router-view />
-		</main>
-	</div>
+	<ApiKeyGate v-if="!apiKey" />
 
-	<!-- Print layout: front page + back page per sheet for duplex printing -->
-	<div v-if="cards.length > 0" class="print-cards">
-		<template v-for="(page, pageIdx) in printPages" :key="pageIdx">
-			<div class="print-section">
-				<div v-for="card in page" :key="`front-${card.id}`" class="print-card-wrapper">
-					<UnitCardFront :card="card" :show-tier-borders="showTierBorders" :plain="plain" />
+	<template v-else>
+		<div class="api-error-banner" v-if="apiError" @click="dismissError">
+			<span class="api-error-text">{{ apiError }}</span>
+			<button class="api-error-close" @click.stop="apiError = ''">
+				<X :size="14" />
+			</button>
+		</div>
+
+		<div class="layout no-print" :class="{ 'sidebar-collapsed': collapsed }">
+			<AppSidebar />
+			<main class="main-content">
+				<router-view />
+			</main>
+		</div>
+
+		<!-- Print layout: front page + back page per sheet for duplex printing -->
+		<div v-if="cards.length > 0" class="print-cards">
+			<template v-for="(page, pageIdx) in printPages" :key="pageIdx">
+				<div class="print-section">
+					<div v-for="card in page" :key="`front-${card.id}`" class="print-card-wrapper">
+						<UnitCardFront :card="card" :show-tier-borders="showTierBorders" :plain="plain" />
+					</div>
 				</div>
-			</div>
-			<div class="print-section">
-				<div v-for="card in page" :key="`back-${card.id}`" class="print-card-wrapper">
-					<UnitCardBack :card="card" :plain="plain" />
+				<div class="print-section">
+					<div v-for="card in page" :key="`back-${card.id}`" class="print-card-wrapper">
+						<UnitCardBack :card="card" :plain="plain" />
+					</div>
 				</div>
-			</div>
-		</template>
-	</div>
+			</template>
+		</div>
+	</template>
 </template>
 
 <style scoped>
+.api-error-banner {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 9000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	padding: 10px 16px;
+	background: #7f1d1d;
+	color: #fecaca;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.api-error-banner:hover {
+	background: #991b1b;
+}
+
+.api-error-text {
+	flex: 1;
+	text-align: center;
+}
+
+.api-error-close {
+	background: none;
+	border: none;
+	color: #fecaca;
+	cursor: pointer;
+	padding: 4px;
+	display: flex;
+	align-items: center;
+}
+
 .layout {
 	min-height: 100vh;
 	padding-left: 240px;

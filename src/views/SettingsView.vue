@@ -4,13 +4,17 @@ import { useGeminiModels } from '../composables/useGeminiModels'
 import { GEMINI_IMAGE_MODELS, GEMINI_TEXT_MODELS } from '../config/constants'
 import ApiKeyInput from '../components/ApiKeyInput.vue'
 
-const { apiKey } = useApiKey()
+const { apiKey, validating, validationError, saveAndValidate } = useApiKey()
 const { imageModel, textModel } = useGeminiModels()
+
+async function onKeyUpdate(key: string) {
+	await saveAndValidate(key)
+}
 </script>
 
 <template>
 	<section class="step settings">
-		<ApiKeyInput v-model="apiKey" />
+		<ApiKeyInput :model-value="apiKey" :loading="validating" :error="validationError" @update:model-value="onKeyUpdate" />
 		<p class="api-hint">
 			Get a free API key at
 			<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>

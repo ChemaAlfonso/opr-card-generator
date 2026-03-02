@@ -9,6 +9,30 @@ import {
 } from '../config/constants'
 import type { UnitCard, CardTranslation } from '../types/card.types'
 
+export async function validateApiKey(apiKey: string): Promise<boolean> {
+	const ai = new GoogleGenAI({ apiKey })
+	try {
+		await ai.models.get({ model: 'gemini-2.0-flash' })
+		return true
+	} catch {
+		return false
+	}
+}
+
+function isApiKeyError(error: unknown): boolean {
+	const message = String((error as { message?: string })?.message ?? error).toLowerCase()
+	const status = (error as { status?: number })?.status
+	return status === 401 || status === 403 || message.includes('api key') || message.includes('permission denied')
+}
+
+export function classifyGeminiError(error: unknown): string {
+	if (isApiKeyError(error)) {
+		return 'Your API key is invalid or has been revoked. Please update it in Settings.'
+	}
+	const message = (error as { message?: string })?.message ?? 'Unknown error'
+	return `Gemini API error: ${message}`
+}
+
 interface GeminiPart {
 	text?: string
 	inlineData?: { mimeType: string; data: string }
@@ -79,6 +103,7 @@ export async function generateUnitIllustration(
 		return extractImageFromParts(parts)
 	} catch (error) {
 		console.error('Gemini image generation failed:', error)
+		if (isApiKeyError(error)) throw error
 		return null
 	}
 }
@@ -126,6 +151,7 @@ export async function generateCardFrame(
 		return extractImageFromParts(parts)
 	} catch (error) {
 		console.error('Gemini frame generation failed:', error)
+		if (isApiKeyError(error)) throw error
 		return null
 	}
 }
@@ -189,6 +215,7 @@ export async function translateCardTexts(
 		return map
 	} catch (error) {
 		console.error('Gemini translation failed:', error)
+		if (isApiKeyError(error)) throw error
 		return new Map()
 	}
 }
