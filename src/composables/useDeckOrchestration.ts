@@ -48,8 +48,13 @@ export function useDeckOrchestration() {
 
 	function handleGenerate() {
 		if (!apiKey.value) return
-		const { illustrationHint } = resolveEnvironmentHints()
-		generateArt(cards.value, apiKey.value, armyListId.value, illustrationHint)
+		const { illustrationHint, frameHint } = resolveEnvironmentHints()
+		generateArt(cards.value, apiKey.value, armyListId.value, illustrationHint, {
+			environment: environment.value,
+			frameHint,
+			existingFrames: frames.value,
+			onFramesSaved: () => refreshLibrary()
+		})
 	}
 
 	function handleRegenerate(card: UnitCard) {

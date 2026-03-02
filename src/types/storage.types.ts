@@ -33,5 +33,6 @@ export interface StoredFrame {
 	base64: string
 	gameSystem: string
 	tier: string
+	environment?: string
 	createdAt: number
 }

@@ -1,8 +1,17 @@
 import { ref } from 'vue'
 import type { UnitCard } from '../types/card.types'
-import { generateUnitIllustration } from '../services/gemini.service'
+import type { StoredFrame } from '../types/storage.types'
+import { generateUnitIllustration, generateCardFrame } from '../services/gemini.service'
+import { saveFrame } from '../services/storage.service'
 import { useGeminiModels } from './useGeminiModels'
 import { persistCard } from '../utils/persistCard'
+
+export interface FrameOptions {
+	environment: string
+	frameHint: string
+	existingFrames: StoredFrame[]
+	onFramesSaved: () => void
+}
 
 const generating = ref(false)
 const progress = ref(0)
@@ -12,30 +21,124 @@ const currentUnitName = ref('')
 export function useCardGeneration() {
 	const { imageModel } = useGeminiModels()
 
-	async function generateArt(cards: UnitCard[], apiKey: string, armyListId?: string, environmentHint = '') {
+	async function generateArt(
+		cards: UnitCard[],
+		apiKey: string,
+		armyListId?: string,
+		environmentHint = '',
+		frameOptions?: FrameOptions
+	) {
 		generating.value = true
 		progress.value = 0
-		totalToGenerate.value = cards.length
 
-		for (const [i, card] of cards.entries()) {
-			currentUnitName.value = card.name
-			progress.value = i
+		// Pre-resolve frames if frameOptions provided
+		const frameMap = new Map<string, StoredFrame>()
+		let frameCombosToGenerate = 0
 
-			if (card.illustrationUrl) continue
+		if (frameOptions) {
+			const cardsNeedingFrames = cards.filter(c => !c.frameBase64)
+			const neededCombos = new Set<string>()
+			for (const card of cardsNeedingFrames) {
+				neededCombos.add(`${card.tier}::${card.gameSystem}::${frameOptions.environment}`)
+			}
 
-			const weaponNames = card.weapons.map(w => w.name)
+			// Match existing frames
+			for (const combo of neededCombos) {
+				const [tier, gameSystem, environment] = combo.split('::')
+				const existing = frameOptions.existingFrames.find(
+					f => f.tier === tier && f.gameSystem === gameSystem && f.environment === environment
+				)
+				if (existing) {
+					frameMap.set(combo, existing)
+				}
+			}
 
-			const illustration = await generateUnitIllustration(
-				apiKey,
-				card.name,
-				weaponNames,
-				card.gameSystem,
-				card.userPhotoBase64,
-				imageModel.value,
-				environmentHint
-			)
+			// Count missing combos for progress
+			const missingCombos = [...neededCombos].filter(c => !frameMap.has(c))
+			frameCombosToGenerate = missingCombos.length
+		}
 
-			card.illustrationUrl = illustration
+		const cardsToIllustrate = cards.filter(c => !c.illustrationUrl).length
+		totalToGenerate.value = cardsToIllustrate + frameCombosToGenerate
+
+		let progressStep = 0
+
+		// Generate missing frames
+		if (frameOptions && frameCombosToGenerate > 0) {
+			const cardsNeedingFrames = cards.filter(c => !c.frameBase64)
+			const neededCombos = new Set<string>()
+			for (const card of cardsNeedingFrames) {
+				neededCombos.add(`${card.tier}::${card.gameSystem}::${frameOptions.environment}`)
+			}
+
+			for (const combo of neededCombos) {
+				if (frameMap.has(combo)) continue
+
+				const [tier, gameSystem] = combo.split('::')
+				currentUnitName.value = `Frame: ${tier}`
+				progress.value = progressStep
+
+				const firstCardForCombo = cards.find(
+					c => c.tier === tier && c.gameSystem === gameSystem && !c.frameBase64
+				)
+
+				const base64 = await generateCardFrame(
+					apiKey,
+					gameSystem!,
+					firstCardForCombo?.armyName ?? '',
+					tier!,
+					imageModel.value,
+					frameOptions.frameHint
+				)
+
+				if (base64) {
+					const frame: StoredFrame = {
+						base64,
+						gameSystem: gameSystem!,
+						tier: tier!,
+						environment: frameOptions.environment,
+						createdAt: Date.now()
+					}
+					const id = (await saveFrame(frame)) as number
+					frame.id = id
+					frameMap.set(combo, frame)
+				}
+
+				progressStep++
+			}
+
+			frameOptions.onFramesSaved()
+		}
+
+		// Generate illustrations + assign frames
+		for (const card of cards) {
+			if (!card.illustrationUrl) {
+				currentUnitName.value = card.name
+				progress.value = progressStep
+
+				const weaponNames = card.weapons.map(w => w.name)
+				card.illustrationUrl = await generateUnitIllustration(
+					apiKey,
+					card.name,
+					weaponNames,
+					card.gameSystem,
+					card.userPhotoBase64,
+					imageModel.value,
+					environmentHint
+				)
+
+				progressStep++
+			}
+
+			// Assign frame if card has none
+			if (frameOptions && !card.frameBase64) {
+				const comboKey = `${card.tier}::${card.gameSystem}::${frameOptions.environment}`
+				const frame = frameMap.get(comboKey)
+				if (frame?.id) {
+					card.frameBase64 = frame.base64
+					card.frameId = frame.id
+				}
+			}
 
 			if (armyListId) {
 				persistCard(card, armyListId).catch(e => {
@@ -44,7 +147,7 @@ export function useCardGeneration() {
 			}
 		}
 
-		progress.value = cards.length
+		progress.value = totalToGenerate.value
 		generating.value = false
 		currentUnitName.value = ''
 	}
