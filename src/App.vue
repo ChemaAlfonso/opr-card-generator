@@ -7,8 +7,10 @@ import { useApiKey } from './composables/useApiKey'
 import { useDeckOrchestration } from './composables/useDeckOrchestration'
 import { usePrintMode } from './composables/usePrintMode'
 import { useSidebarState } from './composables/useSidebarState'
+import { useOnboarding } from './composables/useOnboarding'
 import AppSidebar from './components/AppSidebar.vue'
 import ApiKeyGate from './components/ApiKeyGate.vue'
+import OnboardingGuide from './components/OnboardingGuide.vue'
 import UnitCardFront from './components/UnitCardFront.vue'
 import UnitCardBack from './components/UnitCardBack.vue'
 
@@ -19,6 +21,7 @@ const { cards } = useArmyList()
 const { restoreActiveDeck, showTierBorders } = useDeckOrchestration()
 const { plain } = usePrintMode()
 const { collapsed } = useSidebarState()
+const { showOnboarding, dismissOnboarding } = useOnboarding()
 const router = useRouter()
 
 const printPages = computed(() => {
@@ -43,6 +46,8 @@ onMounted(() => {
 	<ApiKeyGate v-if="!apiKey" />
 
 	<template v-else>
+		<OnboardingGuide v-if="showOnboarding" @dismiss="dismissOnboarding" />
+
 		<div class="api-error-banner" v-if="apiError" @click="dismissError">
 			<span class="api-error-text">{{ apiError }}</span>
 			<button class="api-error-close" @click.stop="apiError = ''">

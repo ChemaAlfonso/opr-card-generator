@@ -19,10 +19,6 @@ router.afterEach(() => {
 		</div>
 
 		<nav class="sidebar-nav">
-			<router-link to="/settings" class="nav-item">
-				<Settings :size="20" />
-				<span v-if="!collapsed" class="nav-label">Settings</span>
-			</router-link>
 			<router-link to="/library" class="nav-item">
 				<Library :size="20" />
 				<span v-if="!collapsed" class="nav-label">My Library</span>
@@ -30,6 +26,10 @@ router.afterEach(() => {
 			<router-link to="/deck" class="nav-item">
 				<Layers :size="20" />
 				<span v-if="!collapsed" class="nav-label">Deck</span>
+			</router-link>
+			<router-link to="/settings" class="nav-item">
+				<Settings :size="20" />
+				<span v-if="!collapsed" class="nav-label">Settings</span>
 			</router-link>
 		</nav>
 

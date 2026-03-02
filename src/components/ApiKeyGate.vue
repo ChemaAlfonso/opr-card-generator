@@ -2,14 +2,19 @@
 import { ref } from 'vue'
 import { Eye, EyeOff, Loader2, ExternalLink, Github } from 'lucide-vue-next'
 import { useApiKey } from '../composables/useApiKey'
+import { useOnboarding } from '../composables/useOnboarding'
 
 const { validating, validationError, saveAndValidate } = useApiKey()
+const { triggerOnboarding } = useOnboarding()
 
 const input = ref('')
 const visible = ref(false)
 
 async function submit() {
-	await saveAndValidate(input.value)
+	const success = await saveAndValidate(input.value)
+	if (success) {
+		triggerOnboarding()
+	}
 }
 </script>
 
