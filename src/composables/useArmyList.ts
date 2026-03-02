@@ -6,12 +6,12 @@ import { saveArmy } from '../services/storage.service'
 import { buildCards } from '../utils/buildCards'
 import { persistCard } from '../utils/persistCard'
 
-export function useArmyList() {
-	const armyList = ref<OprArmyList | null>(null)
-	const cards = ref<UnitCard[]>([])
-	const loading = ref(false)
-	const error = ref<string | null>(null)
+const armyList = ref<OprArmyList | null>(null)
+const cards = ref<UnitCard[]>([])
+const loading = ref(false)
+const error = ref<string | null>(null)
 
+export function useArmyList() {
 	async function fetchExtraRules(army: OprArmyList): Promise<OprRuleDescription[]> {
 		const uniqueArmyIds = [...new Set(army.units.map(u => u.armyId).filter(Boolean))] as string[]
 		if (uniqueArmyIds.length === 0) return []

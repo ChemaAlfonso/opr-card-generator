@@ -3,12 +3,12 @@ import type { UnitCard } from '../types/card.types'
 import { generateUnitIllustration } from '../services/gemini.service'
 import { persistCard } from '../utils/persistCard'
 
-export function useCardGeneration() {
-	const generating = ref(false)
-	const progress = ref(0)
-	const totalToGenerate = ref(0)
-	const currentUnitName = ref('')
+const generating = ref(false)
+const progress = ref(0)
+const totalToGenerate = ref(0)
+const currentUnitName = ref('')
 
+export function useCardGeneration() {
 	async function generateArt(cards: UnitCard[], apiKey: string, armyListId?: string) {
 		generating.value = true
 		progress.value = 0

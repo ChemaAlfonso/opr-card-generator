@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { Download, RefreshCw } from 'lucide-vue-next'
+import { computed } from 'vue'
 import type { UnitCard } from '../types/card.types'
-import { getTierForCost, TRANSLATION_LANGUAGES } from '../config/constants'
+import { TRANSLATION_LANGUAGES } from '../config/constants'
 import { useApiKey } from '../composables/useApiKey'
-import { exportCardById } from '../utils/exportCard'
-import FlippableCard from './FlippableCard.vue'
-import UnitCardBack from './UnitCardBack.vue'
+import CardWrapper from './CardWrapper.vue'
 
 const props = defineProps<{
 	cards: UnitCard[]
@@ -26,25 +23,6 @@ const hasTranslation = computed(() => {
 	if (!props.selectedLanguage || props.cards.length === 0) return false
 	return !!props.cards[0]?.translations[props.selectedLanguage]
 })
-
-const exportingId = ref<string | null>(null)
-
-function tierColor(cost: number): string {
-	return getTierForCost(cost).color
-}
-
-function tierName(cost: number): string {
-	return getTierForCost(cost).name
-}
-
-async function exportCard(card: UnitCard) {
-	exportingId.value = card.id
-	try {
-		await exportCardById(card.id, card.name)
-	} finally {
-		exportingId.value = null
-	}
-}
 </script>
 
 <template>
@@ -78,34 +56,12 @@ async function exportCard(card: UnitCard) {
 			</button>
 		</div>
 		<div class="gallery-grid">
-			<div v-for="card in cards" :key="card.id" class="gallery-item" :data-card-id="card.id">
-				<FlippableCard :card="card" />
-				<!-- Hidden back for export capture -->
-				<div class="export-back">
-					<UnitCardBack :card="card" />
-				</div>
-				<div class="card-actions">
-					<span class="tier-label" :style="{ color: tierColor(card.cost) }">
-						{{ tierName(card.cost) }}
-					</span>
-					<button
-						class="btn-action"
-						:disabled="exportingId === card.id"
-						@click.stop="exportCard(card)"
-					>
-						<template v-if="exportingId === card.id">...</template>
-						<template v-else><Download :size="14" /></template>
-						Export
-					</button>
-					<button
-						v-if="apiKey"
-						class="btn-action"
-						@click.stop="emit('regenerate', card)"
-					>
-						<RefreshCw :size="14" /> Regenerate
-					</button>
-				</div>
-			</div>
+			<CardWrapper
+				v-for="card in cards"
+				:key="card.id"
+				:card="card"
+				@regenerate="emit('regenerate', $event)"
+			/>
 		</div>
 	</div>
 </template>
@@ -177,54 +133,5 @@ async function exportCard(card: UnitCard) {
 	flex-wrap: wrap;
 	gap: 24px;
 	justify-content: center;
-}
-
-.gallery-item {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 8px;
-}
-
-.card-actions {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-
-.tier-label {
-	font-size: 11px;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
-}
-
-.btn-action {
-	padding: 4px 12px;
-	border-radius: 6px;
-	border: 1px solid #333;
-	background: transparent;
-	color: #6b7280;
-	cursor: pointer;
-	font-size: 11px;
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-}
-
-.btn-action:hover:not(:disabled) {
-	border-color: #d4a832;
-	color: #d4a832;
-}
-
-.btn-action:disabled {
-	opacity: 0.5;
-	cursor: not-allowed;
-}
-
-.export-back {
-	position: absolute;
-	left: -9999px;
-	pointer-events: none;
 }
 </style>

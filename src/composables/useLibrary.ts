@@ -10,11 +10,11 @@ import {
 	deleteFrame as deleteFrameFromDb
 } from '../services/storage.service'
 
-export function useLibrary() {
-	const armies = ref<StoredArmy[]>([])
-	const frames = ref<StoredFrame[]>([])
-	const loadingLibrary = ref(false)
+const armies = ref<StoredArmy[]>([])
+const frames = ref<StoredFrame[]>([])
+const loadingLibrary = ref(false)
 
+export function useLibrary() {
 	async function refreshLibrary() {
 		loadingLibrary.value = true
 		try {

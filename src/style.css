@@ -17,6 +17,13 @@ body {
 	min-height: 100vh;
 }
 
+.step {
+	padding: 20px;
+	border-radius: 12px;
+	background: rgba(26, 26, 30, 0.5);
+	border: 1px solid #2a2a30;
+}
+
 @media print {
 	body {
 		background: white;
