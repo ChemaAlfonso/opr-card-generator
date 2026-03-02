@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { UnitCard } from '../types/card.types'
-import { ENVIRONMENT_PRESETS } from '../config/constants'
+import { ENVIRONMENT_CATEGORIES } from '../config/constants'
 import UnitListItem from './UnitListItem.vue'
 import ConfirmModal from './ConfirmModal.vue'
 
@@ -72,9 +72,12 @@ const totalPoints = computed(() => props.cards.reduce((sum, c) => sum + c.cost, 
 					:value="environment ?? 'auto'"
 					@change="emit('change-environment', ($event.target as HTMLSelectElement).value)"
 				>
-					<option v-for="preset in ENVIRONMENT_PRESETS" :key="preset.id" :value="preset.id">
-						{{ preset.label }}
-					</option>
+					<option value="auto">Auto</option>
+					<optgroup v-for="cat in ENVIRONMENT_CATEGORIES" :key="cat.label" :label="cat.label">
+						<option v-for="preset in cat.presets" :key="preset.id" :value="preset.id">
+							{{ preset.label }}
+						</option>
+					</optgroup>
 				</select>
 			</label>
 			<button

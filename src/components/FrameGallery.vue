@@ -2,7 +2,7 @@
 import { ref, computed, nextTick, onMounted, onUnmounted, type ComponentPublicInstance } from 'vue'
 import type { UnitCard } from '../types/card.types'
 import type { StoredFrame } from '../types/storage.types'
-import { TIERS, ENVIRONMENT_PRESETS } from '../config/constants'
+import { TIERS, ENVIRONMENT_PRESETS, ENVIRONMENT_CATEGORIES } from '../config/constants'
 import { useApiKey } from '../composables/useApiKey'
 import { useGeminiModels } from '../composables/useGeminiModels'
 import { useFloatingPosition } from '../composables/useFloatingPosition'
@@ -140,9 +140,12 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 					:value="environment ?? 'auto'"
 					@change="emit('change-environment', ($event.target as HTMLSelectElement).value)"
 				>
-					<option v-for="preset in ENVIRONMENT_PRESETS" :key="preset.id" :value="preset.id">
-						{{ preset.label }}
-					</option>
+					<option value="auto">Auto</option>
+					<optgroup v-for="cat in ENVIRONMENT_CATEGORIES" :key="cat.label" :label="cat.label">
+						<option v-for="preset in cat.presets" :key="preset.id" :value="preset.id">
+							{{ preset.label }}
+						</option>
+					</optgroup>
 				</select>
 			</label>
 			<label class="field-label">
@@ -246,14 +249,24 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 						<div v-if="openSubmenu === 'env'" :ref="positionSubmenu" class="submenu">
 							<div class="submenu-inner">
 								<button
-									v-for="preset in ENVIRONMENT_PRESETS"
-									:key="preset.id"
 									class="menu-item"
-									:class="{ selected: (frame.environment ?? 'auto') === preset.id }"
-									@click="updateFrameEnvironment(frame, preset.id)"
+									:class="{ selected: (frame.environment ?? 'auto') === 'auto' }"
+									@click="updateFrameEnvironment(frame, 'auto')"
 								>
-									{{ preset.label }}
+									Auto
 								</button>
+								<template v-for="cat in ENVIRONMENT_CATEGORIES" :key="cat.label">
+									<span class="submenu-category">{{ cat.label }}</span>
+									<button
+										v-for="preset in cat.presets"
+										:key="preset.id"
+										class="menu-item"
+										:class="{ selected: (frame.environment ?? 'auto') === preset.id }"
+										@click="updateFrameEnvironment(frame, preset.id)"
+									>
+										{{ preset.label }}
+									</button>
+								</template>
 							</div>
 						</div>
 					</div>
@@ -464,9 +477,17 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 	border-radius: 6px;
 	display: flex;
 	flex-direction: column;
-	min-width: 140px;
-	max-height: 240px;
+	min-width: 160px;
+	max-height: 280px;
 	overflow-y: auto;
+}
+
+.submenu-category {
+	font-size: 9px;
+	color: #555;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	padding: 6px 10px 2px;
 }
 
 .tier-dot {

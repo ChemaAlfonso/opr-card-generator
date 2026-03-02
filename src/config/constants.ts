@@ -42,22 +42,79 @@ export const GEMINI_TEXT_MODELS: GeminiModelOption[] = [
 export interface EnvironmentPreset {
 	id: string
 	label: string
+	category: string
 	illustrationHint: string
 	frameHint: string
 }
 
+export interface EnvironmentCategory {
+	label: string
+	presets: EnvironmentPreset[]
+}
+
+const AUTO_PRESET: EnvironmentPreset = { id: 'auto', label: 'Auto', category: '', illustrationHint: '', frameHint: '' }
+
 export const ENVIRONMENT_PRESETS: EnvironmentPreset[] = [
-	{ id: 'auto', label: 'Auto', illustrationHint: '', frameHint: '' },
-	{ id: 'jungle', label: 'Jungle', illustrationHint: 'dense tropical jungle with thick vegetation', frameHint: 'lush jungle vines and foliage' },
-	{ id: 'desert', label: 'Desert', illustrationHint: 'vast arid desert with sand dunes', frameHint: 'sandy desert heat haze and cracked earth' },
-	{ id: 'urban-ruins', label: 'Urban Ruins', illustrationHint: 'destroyed urban cityscape with rubble and ruins', frameHint: 'crumbling concrete and twisted rebar' },
-	{ id: 'snow-ice', label: 'Snow & Ice', illustrationHint: 'frozen tundra with snow and ice', frameHint: 'frost crystals and icy blue tones' },
-	{ id: 'volcanic', label: 'Volcanic', illustrationHint: 'volcanic landscape with lava flows and ash', frameHint: 'molten lava glow and volcanic rock' },
-	{ id: 'swamp', label: 'Swamp', illustrationHint: 'murky swamp with fog and twisted trees', frameHint: 'damp moss and murky water reflections' },
-	{ id: 'space-station', label: 'Space Station', illustrationHint: 'interior of a massive space station or starship', frameHint: 'metallic hull panels and holographic displays' },
-	{ id: 'ancient-temple', label: 'Ancient Temple', illustrationHint: 'ancient stone temple with mystical carvings', frameHint: 'weathered stone carvings and arcane symbols' },
-	{ id: 'underground', label: 'Underground Caverns', illustrationHint: 'deep underground caverns with bioluminescent crystals', frameHint: 'glowing crystals and dark rock formations' }
+	AUTO_PRESET,
+
+	// Natural
+	{ id: 'ancient-forest', label: 'Ancient Forest', category: 'Natural', illustrationHint: 'dense primordial forest with massive twisted trees and fog', frameHint: 'intertwined tree roots and branches, ivy tendrils, bark texture' },
+	{ id: 'barren-desert', label: 'Barren Desert', category: 'Natural', illustrationHint: 'vast sun-scorched wasteland of cracked earth and sand dunes', frameHint: 'cracked dry earth, sandstone fragments, wind-carved rock' },
+	{ id: 'frozen-tundra', label: 'Frozen Tundra', category: 'Natural', illustrationHint: 'bleak ice-swept plain with broken permafrost and blizzard', frameHint: 'ice crystal formations, cracked frost patterns, icicle clusters' },
+	{ id: 'volcanic-badlands', label: 'Volcanic Badlands', category: 'Natural', illustrationHint: 'black basalt rock with rivers of molten lava and ash clouds', frameHint: 'cracked lava rock, ember glow, obsidian shards' },
+	{ id: 'mountain-pass', label: 'Mountain Pass', category: 'Natural', illustrationHint: 'treacherous high-altitude pass between sheer cliff faces', frameHint: 'rough-hewn stone, crumbling cliff edge, raven silhouettes' },
+	{ id: 'swamplands', label: 'Swamplands', category: 'Natural', illustrationHint: 'fetid waterlogged swamp with gnarled dead trees and bioluminescent algae', frameHint: 'twisted dead branches, hanging moss, murky water' },
+	{ id: 'coastal-cliffs', label: 'Coastal Cliffs', category: 'Natural', illustrationHint: 'dramatic sea cliffs battered by a stormy ocean with crashing waves', frameHint: 'rope and anchor motifs, barnacle textures, crashing waves' },
+	{ id: 'death-jungle', label: 'Death Jungle', category: 'Natural', illustrationHint: 'lethal alien jungle of enormous predatory plants and carnivorous vines', frameHint: 'carnivorous plant tendrils, alien leaf shapes, acid-drip texture' },
+
+	// Urban & Ruins
+	{ id: 'city-ruins', label: 'City Ruins', category: 'Urban & Ruins', illustrationHint: 'war-shattered urban district with collapsed buildings and rubble', frameHint: 'crumbling brick and concrete, iron rebar, barbed wire' },
+	{ id: 'fortified-citadel', label: 'Fortified Citadel', category: 'Urban & Ruins', illustrationHint: 'massive stone-and-iron fortification with towering walls and battlements', frameHint: 'dressed stone blocks, iron rivets, crossed swords and shields' },
+	{ id: 'underground-catacombs', label: 'Underground Catacombs', category: 'Urban & Ruins', illustrationHint: 'narrow stone tunnels with skulls mortared into the walls', frameHint: 'skull and bone patterns, archstone edges, iron chain links' },
+	{ id: 'ancient-temple', label: 'Ancient Temple', category: 'Urban & Ruins', illustrationHint: 'monumental ruined temple with colossal idol statues and arcane script', frameHint: 'carved stone relief with idol faces, stone pillars, incense smoke' },
+	{ id: 'abandoned-battlefield', label: 'Abandoned Battlefield', category: 'Urban & Ruins', illustrationHint: 'previous battle aftermath with broken siege weapons and cratered earth', frameHint: 'broken sword fragments, shattered shields, crumpled banners' },
+	{ id: 'gothic-cathedral', label: 'Gothic Cathedral', category: 'Urban & Ruins', illustrationHint: 'bombed-out gothic cathedral with shattered spires and stained glass', frameHint: 'gothic arches, flying buttresses, cracked stained glass' },
+
+	// Fantasy
+	{ id: 'cursed-graveyard', label: 'Cursed Graveyard', category: 'Fantasy', illustrationHint: 'ancient cemetery under a sickly moon with crooked tombstones cracked open', frameHint: 'iron cemetery fence, skull and hourglass motifs, dead rose vines' },
+	{ id: 'necropolis', label: 'Necropolis', category: 'Fantasy', illustrationHint: 'vast city of the dead with immense tomb-pyramids and bone-arched monuments', frameHint: 'bone architecture, hieroglyph strips, necrotic energy glow' },
+	{ id: 'enchanted-forest', label: 'Enchanted Forest', category: 'Fantasy', illustrationHint: 'impossibly tall ancient forest where trees glow with inner silver light', frameHint: 'silver-veined leaves, spiral knotwork, moonstone gem motifs' },
+	{ id: 'chaos-wastes', label: 'Chaos Wastes', category: 'Fantasy', illustrationHint: 'realm where reality is shredded, ground shifting between flesh crystal and flame', frameHint: 'warped melting border, mutation tentacles, iridescent corruption' },
+	{ id: 'dwarven-hold', label: 'Dwarven Hold', category: 'Fantasy', illustrationHint: 'great carved hall deep within a mountain with forge fires and ancestor runes', frameHint: 'runic carved stone, geometric knotwork, anvil and hammer motifs' },
+	{ id: 'realm-of-fire', label: 'Realm of Fire', category: 'Fantasy', illustrationHint: 'endless landscape of active volcanoes with obsidian plateaus and fire storms', frameHint: 'flame and ember border, obsidian shards, fire rune symbols' },
+	{ id: 'realm-of-death', label: 'Realm of Death', category: 'Fantasy', illustrationHint: 'twilight underworld of grey dust with spirit processions and black spires', frameHint: 'hourglass and soul-chain border, amethyst gem accents, wailing faces' },
+	{ id: 'realm-of-life', label: 'Realm of Life', category: 'Fantasy', illustrationHint: 'overgrown world of impossible fertility with trees the size of mountains', frameHint: 'massive leaf and root border, green life-energy veins, seed motifs' },
+	{ id: 'corrupted-shrine', label: 'Corrupted Shrine', category: 'Fantasy', illustrationHint: 'once-holy site now desecrated with blasphemous sigils and dark rituals', frameHint: 'defaced religious architecture, cracked halos, candle wax and blood' },
+
+	// Sci-Fi
+	{ id: 'hive-city', label: 'Hive City', category: 'Sci-Fi', illustrationHint: 'cramped industrial corridors of a vast city-continent with toxic smog', frameHint: 'industrial pipes and rivets, exposed cables, hazard stripes' },
+	{ id: 'forge-world', label: 'Forge World', category: 'Sci-Fi', illustrationHint: 'planet devoted to industry with factory spires and rivers of molten metal', frameHint: 'cog and gear patterns, hydraulic pistons, welding sparks' },
+	{ id: 'tomb-world', label: 'Tomb World', category: 'Sci-Fi', illustrationHint: 'barren planet with vast buried complexes awakening, geometric pylons rising', frameHint: 'geometric living metal border, scarab motifs, green energy conduits' },
+	{ id: 'space-station', label: 'Space Station', category: 'Sci-Fi', illustrationHint: 'interior of a vast orbital station with emergency red lighting and zero-gravity debris', frameHint: 'angular sci-fi panels, warning light strips, vacuum seal motifs' },
+	{ id: 'alien-world', label: 'Alien World', category: 'Sci-Fi', illustrationHint: 'completely alien biosphere with purple sky, crystalline trees and floating rocks', frameHint: 'bioluminescent alien plant border, crystalline accents, alien symbols' },
+	{ id: 'ruined-megacity', label: 'Ruined Megacity', category: 'Sci-Fi', illustrationHint: 'bombed-out futuristic gothic city with shattered spires and propaganda posters', frameHint: 'gothic arch border, eagle motifs, purity seals, damaged stone' },
+	{ id: 'daemon-world', label: 'Daemon World', category: 'Sci-Fi', illustrationHint: 'world claimed by warp energy with flesh-textured ground and impossible architecture', frameHint: 'warp-corrupted melting border, chaos eye motifs, daemon face silhouettes' },
+	{ id: 'ice-world', label: 'Ice World', category: 'Sci-Fi', illustrationHint: 'planet entirely encased in ice with vast cracked glaciers and frozen ruins', frameHint: 'ice shelf border, cryo-crystal formations, frozen pipe motifs' },
+
+	// Extreme
+	{ id: 'underwater-depths', label: 'Underwater Depths', category: 'Extreme', illustrationHint: 'crushing dark of a deep ocean with bioluminescent creatures and sunken ruins', frameHint: 'kelp and coral border, pressure hull portholes, abyssal darkness' },
+	{ id: 'the-void', label: 'The Void', category: 'Extreme', illustrationHint: 'deep space battle across the hull of a dying battleship with a nebula behind', frameHint: 'void-black border with star-field, hull plate rivets, nebula wisps' },
+	{ id: 'warp-rift', label: 'Warp Rift', category: 'Extreme', illustrationHint: 'tear in reality itself bleeding chaos energy with daemons clawing through', frameHint: 'reality-tear border bleeding color, screaming faces, chaos lightning' },
+	{ id: 'toxic-wasteland', label: 'Toxic Wasteland', category: 'Extreme', illustrationHint: 'industrial apocalypse zone with yellow-green toxic fog and corroded pipelines', frameHint: 'corroded acid-eaten border, biohazard symbols, dripping toxic waste' },
+	{ id: 'crashed-warship', label: 'Crashed Warship', category: 'Extreme', illustrationHint: 'city-sized warship crashed into a planet with broken hull sections and glowing reactors', frameHint: 'battleship hull plate border, gun barrel motifs, explosion blast marks' },
+	{ id: 'cursed-battleground', label: 'Cursed Battleground', category: 'Extreme', illustrationHint: 'battlefield saturated with millennia of death where ghostly warriors re-fight eternally', frameHint: 'ghostly double-exposure border, chain and skull motifs, spectral glow' }
 ]
+
+export const ENVIRONMENT_CATEGORIES: EnvironmentCategory[] = (() => {
+	const map = new Map<string, EnvironmentPreset[]>()
+	for (const preset of ENVIRONMENT_PRESETS) {
+		if (!preset.category) continue
+		const list = map.get(preset.category) ?? []
+		list.push(preset)
+		map.set(preset.category, list)
+	}
+	return [...map.entries()].map(([label, presets]) => ({ label, presets }))
+})()
 
 export const DEFAULT_ENVIRONMENT = 'auto'
 
