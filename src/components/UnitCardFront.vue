@@ -163,8 +163,18 @@ const displayRules = computed(() => {
 	border-radius: 12px;
 }
 
+.has-frame::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.45);
+	border-radius: 12px;
+	z-index: 0;
+	pointer-events: none;
+}
+
 .has-frame .overlay {
-	background: rgba(0, 0, 0, 0.65);
+	background: rgba(0, 0, 0, 0.35);
 }
 
 .card-front > *:not(.frame-bg) {
