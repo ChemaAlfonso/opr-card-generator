@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { EllipsisVertical, Download, RefreshCw, X } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { Download, RefreshCw } from 'lucide-vue-next'
 import type { UnitCard } from '../types/card.types'
 import { getTierForCost } from '../config/constants'
 import { useApiKey } from '../composables/useApiKey'
 import { exportCardById } from '../utils/exportCard'
 import FlippableCard from './FlippableCard.vue'
 import UnitCardBack from './UnitCardBack.vue'
+import KebabMenu from './KebabMenu.vue'
+import type { MenuItem } from './KebabMenu.vue'
 
 const props = defineProps<{
 	card: UnitCard
@@ -17,32 +19,32 @@ const emit = defineEmits<{
 }>()
 
 const { apiKey } = useApiKey()
-const menuOpen = ref(false)
 const exporting = ref(false)
 
 const tier = getTierForCost(props.card.cost)
 
-function toggleMenu() {
-	menuOpen.value = !menuOpen.value
-}
-
-function closeMenu() {
-	menuOpen.value = false
-}
-
-async function onExport() {
-	exporting.value = true
-	try {
-		await exportCardById(props.card.id, props.card.name)
-	} finally {
-		exporting.value = false
-		closeMenu()
+const menuItems = computed<MenuItem[]>(() => {
+	const items: MenuItem[] = [
+		{ key: 'export', label: exporting.value ? 'Exporting...' : 'Export PNG', icon: Download, disabled: exporting.value }
+	]
+	if (apiKey.value) {
+		items.push({ key: 'regenerate', label: 'Regenerate art', icon: RefreshCw })
 	}
-}
+	return items
+})
 
-function onRegenerate() {
-	emit('regenerate', props.card)
-	closeMenu()
+async function onMenuSelect(key: string) {
+	if (key === 'export') {
+		exporting.value = true
+		try {
+			await exportCardById(props.card.id, props.card.name)
+		} finally {
+			exporting.value = false
+		}
+	}
+	if (key === 'regenerate') {
+		emit('regenerate', props.card)
+	}
 }
 </script>
 
@@ -52,24 +54,7 @@ function onRegenerate() {
 			<span class="tier-badge" :style="{ '--tier-color': tier.color }">
 				{{ tier.name }}
 			</span>
-			<div class="menu-anchor">
-				<button class="menu-trigger" @click.stop="toggleMenu">
-					<EllipsisVertical v-if="!menuOpen" :size="16" />
-					<X v-else :size="16" />
-				</button>
-				<Transition name="menu">
-					<div v-if="menuOpen" class="menu-dropdown" @click.stop>
-						<button class="menu-item" :disabled="exporting" @click="onExport">
-							<Download :size="14" />
-							{{ exporting ? 'Exporting...' : 'Export PNG' }}
-						</button>
-						<button v-if="apiKey" class="menu-item" @click="onRegenerate">
-							<RefreshCw :size="14" />
-							Regenerate art
-						</button>
-					</div>
-				</Transition>
-			</div>
+			<KebabMenu :items="menuItems" @select="onMenuSelect" />
 		</div>
 
 		<FlippableCard :card="card" />
@@ -106,83 +91,9 @@ function onRegenerate() {
 	color: var(--tier-color);
 }
 
-.menu-anchor {
-	position: relative;
-}
-
-.menu-trigger {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 28px;
-	height: 28px;
-	border-radius: 6px;
-	border: 1px solid transparent;
-	background: none;
-	color: #6b7280;
-	cursor: pointer;
-	transition: color 0.15s, border-color 0.15s;
-}
-
-.menu-trigger:hover {
-	color: #e4e4e7;
-	border-color: #333;
-}
-
-.menu-dropdown {
-	position: absolute;
-	top: 100%;
-	right: 0;
-	margin-top: 4px;
-	min-width: 160px;
-	background: #1a1a1e;
-	border: 1px solid #2a2a30;
-	border-radius: 8px;
-	padding: 4px;
-	z-index: 20;
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-}
-
-.menu-item {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	width: 100%;
-	padding: 8px 12px;
-	border: none;
-	border-radius: 6px;
-	background: none;
-	color: #9ca3af;
-	font-size: 13px;
-	cursor: pointer;
-	transition: background 0.15s, color 0.15s;
-	text-align: left;
-}
-
-.menu-item:hover:not(:disabled) {
-	background: rgba(255, 255, 255, 0.05);
-	color: #e4e4e7;
-}
-
-.menu-item:disabled {
-	opacity: 0.5;
-	cursor: not-allowed;
-}
-
 .export-back {
 	position: absolute;
 	left: -9999px;
 	pointer-events: none;
-}
-
-.menu-enter-active,
-.menu-leave-active {
-	transition: opacity 0.15s, transform 0.15s;
-}
-
-.menu-enter-from,
-.menu-leave-to {
-	opacity: 0;
-	transform: translateY(-4px);
 }
 </style>
