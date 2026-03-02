@@ -10,11 +10,13 @@ export const GAME_SYSTEMS: Record<string, { name: string; aesthetic: string; car
 export const OPR_API_BASE = 'https://army-forge.onepagerules.com/api/tts'
 export const OPR_ARMY_BOOK_API = 'https://army-forge.onepagerules.com/api/army-books'
 
+export const CARDS_PER_PRINT_PAGE = 8
+
 export const ILLUSTRATION_ASPECT_RATIO = '16:9'
 export const FRAME_ASPECT_RATIO = '2:3'
 export const GEMINI_IMAGE_SIZE = '512px'
 
-export interface GeminiModelOption {
+interface GeminiModelOption {
 	id: string
 	name: string
 	priceHint: string

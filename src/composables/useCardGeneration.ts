@@ -8,8 +8,22 @@ import { TIERS } from '../config/constants'
 import { useGeminiModels } from './useGeminiModels'
 import { persistCard } from '../utils/persistCard'
 
+const COMBO_DELIMITER = '::'
+
 function getTierHint(tierName: string): string {
 	return TIERS.find(t => t.name === tierName)?.visualHint ?? ''
+}
+
+function buildComboKey(tier: string, gameSystem: string, environment: string): string {
+	return `${tier}${COMBO_DELIMITER}${gameSystem}${COMBO_DELIMITER}${environment}`
+}
+
+function getNeededFrameCombos(cards: UnitCard[], environment: string): Set<string> {
+	const combos = new Set<string>()
+	for (const card of cards.filter(c => !c.frameBase64)) {
+		combos.add(buildComboKey(card.tier, card.gameSystem, environment))
+	}
+	return combos
 }
 
 export interface FrameOptions {
@@ -44,15 +58,11 @@ export function useCardGeneration() {
 			let frameCombosToGenerate = 0
 
 			if (frameOptions) {
-				const cardsNeedingFrames = cards.filter(c => !c.frameBase64)
-				const neededCombos = new Set<string>()
-				for (const card of cardsNeedingFrames) {
-					neededCombos.add(`${card.tier}::${card.gameSystem}::${frameOptions.environment}`)
-				}
+				const neededCombos = getNeededFrameCombos(cards, frameOptions.environment)
 
 				// Match existing frames
 				for (const combo of neededCombos) {
-					const [tier, gameSystem, environment] = combo.split('::')
+					const [tier, gameSystem, environment] = combo.split(COMBO_DELIMITER)
 					const existing = frameOptions.existingFrames.find(
 						f => f.tier === tier && f.gameSystem === gameSystem && f.environment === environment
 					)
@@ -62,8 +72,7 @@ export function useCardGeneration() {
 				}
 
 				// Count missing combos for progress
-				const missingCombos = [...neededCombos].filter(c => !frameMap.has(c))
-				frameCombosToGenerate = missingCombos.length
+				frameCombosToGenerate = [...neededCombos].filter(c => !frameMap.has(c)).length
 			}
 
 			const cardsToIllustrate = cards.filter(c => !c.illustrationUrl).length
@@ -73,16 +82,12 @@ export function useCardGeneration() {
 
 			// Generate missing frames
 			if (frameOptions && frameCombosToGenerate > 0) {
-				const cardsNeedingFrames = cards.filter(c => !c.frameBase64)
-				const neededCombos = new Set<string>()
-				for (const card of cardsNeedingFrames) {
-					neededCombos.add(`${card.tier}::${card.gameSystem}::${frameOptions.environment}`)
-				}
+				const neededCombos = getNeededFrameCombos(cards, frameOptions.environment)
 
 				for (const combo of neededCombos) {
 					if (frameMap.has(combo)) continue
 
-					const [tier, gameSystem] = combo.split('::')
+					const [tier, gameSystem] = combo.split(COMBO_DELIMITER)
 					currentUnitName.value = `Frame: ${tier}`
 					progress.value = progressStep
 
@@ -141,7 +146,7 @@ export function useCardGeneration() {
 
 				// Assign frame if card has none
 				if (frameOptions && !card.frameBase64) {
-					const comboKey = `${card.tier}::${card.gameSystem}::${frameOptions.environment}`
+					const comboKey = buildComboKey(card.tier, card.gameSystem, frameOptions.environment)
 					const frame = frameMap.get(comboKey)
 					if (frame?.id) {
 						card.frameBase64 = frame.base64

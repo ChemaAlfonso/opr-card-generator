@@ -13,10 +13,6 @@ const router = createRouter({
 			component: () => import('./views/LibraryView.vue')
 		},
 		{
-			path: '/armies',
-			redirect: '/library'
-		},
-		{
 			path: '/deck',
 			component: () => import('./views/DeckView.vue')
 		}

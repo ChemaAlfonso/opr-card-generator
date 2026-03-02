@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { X } from 'lucide-vue-next'
 import { useArmyList } from './composables/useArmyList'
 import { useApiKey } from './composables/useApiKey'
+import { CARDS_PER_PRINT_PAGE } from './config/constants'
 import { useDeckOrchestration } from './composables/useDeckOrchestration'
 import { usePrintMode } from './composables/usePrintMode'
 import { useSidebarState } from './composables/useSidebarState'
@@ -13,8 +14,6 @@ import ApiKeyGate from './components/ApiKeyGate.vue'
 import OnboardingGuide from './components/OnboardingGuide.vue'
 import UnitCardFront from './components/UnitCardFront.vue'
 import UnitCardBack from './components/UnitCardBack.vue'
-
-const CARDS_PER_PAGE = 8
 
 const { apiKey, apiError } = useApiKey()
 const { cards } = useArmyList()
@@ -26,8 +25,8 @@ const router = useRouter()
 
 const printPages = computed(() => {
 	const pages: (typeof cards.value)[] = []
-	for (let i = 0; i < cards.value.length; i += CARDS_PER_PAGE) {
-		pages.push(cards.value.slice(i, i + CARDS_PER_PAGE))
+	for (let i = 0; i < cards.value.length; i += CARDS_PER_PRINT_PAGE) {
+		pages.push(cards.value.slice(i, i + CARDS_PER_PRINT_PAGE))
 	}
 	return pages
 })
