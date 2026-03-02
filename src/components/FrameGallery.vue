@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import type { UnitCard } from '../types/card.types'
 import type { StoredFrame } from '../types/storage.types'
 import { TIERS } from '../config/constants'
 import { useApiKey } from '../composables/useApiKey'
+import { useFloatingPosition } from '../composables/useFloatingPosition'
 import { generateCardFrame } from '../services/gemini.service'
 import { saveFrame } from '../services/storage.service'
 
@@ -22,8 +23,8 @@ const emit = defineEmits<{
 
 const generatingFrame = ref(false)
 const selectedTier = ref('Common')
-const assigningCardId = ref<string | null>(null)
-const assigningTier = ref<string | null>(null)
+const activeFrameId = ref<number | null>(null)
+const { placement } = useFloatingPosition(activeFrameId)
 
 const tierCounts = computed(() => {
 	const counts: Record<string, number> = {}
@@ -60,26 +61,33 @@ async function handleGenerateFrame() {
 	}
 }
 
-function startAssignTier(tier: string) {
-	assigningCardId.value = null
-	assigningTier.value = assigningTier.value === tier ? null : tier
+function toggleFrame(frameId: number | undefined) {
+	if (!frameId) return
+	activeFrameId.value = activeFrameId.value === frameId ? null : frameId
 }
 
-function startAssign(cardId: string) {
-	assigningTier.value = null
-	assigningCardId.value = assigningCardId.value === cardId ? null : cardId
-}
-
-function selectFrame(frame: StoredFrame) {
+function assignToTier(frame: StoredFrame, tier: string) {
 	if (!frame.id) return
-	if (assigningTier.value) {
-		emit('assignFrameByTier', assigningTier.value, frame.base64, frame.id)
-		assigningTier.value = null
-	} else if (assigningCardId.value) {
-		emit('assignFrame', assigningCardId.value, frame.base64, frame.id)
-		assigningCardId.value = null
+	emit('assignFrameByTier', tier, frame.base64, frame.id)
+	activeFrameId.value = null
+}
+
+function assignToCard(frame: StoredFrame, cardId: string) {
+	if (!frame.id) return
+	emit('assignFrame', cardId, frame.base64, frame.id)
+	activeFrameId.value = null
+}
+
+function handleClickOutside(e: MouseEvent) {
+	if (!activeFrameId.value) return
+	const target = e.target as HTMLElement
+	if (!target.closest('.frame-thumb')) {
+		activeFrameId.value = null
 	}
 }
+
+onMounted(() => document.addEventListener('click', handleClickOutside))
+onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 </script>
 
 <template>
@@ -102,48 +110,53 @@ function selectFrame(frame: StoredFrame) {
 			</button>
 		</div>
 
-		<!-- Assign mode -->
-		<div v-if="cards.length" class="assign-section">
-			<span class="assign-label">Assign frame to tier:</span>
-			<div class="card-chips">
-				<button
-					v-for="tier in tierCounts"
-					:key="tier.name"
-					class="card-chip tier-chip"
-					:class="{ active: assigningTier === tier.name }"
-					:style="{ '--chip-color': tier.color }"
-					@click="startAssignTier(tier.name)"
-				>
-					{{ tier.name }} ({{ tier.count }})
-				</button>
-			</div>
-
-			<span class="assign-label">Assign frame to card:</span>
-			<div class="card-chips">
-				<button
-					v-for="card in cards"
-					:key="card.id"
-					class="card-chip"
-					:class="{ active: assigningCardId === card.id }"
-					@click="startAssign(card.id)"
-				>
-					{{ card.name }}
-				</button>
-			</div>
-			<p v-if="assigningCardId || assigningTier" class="assign-hint">Click a frame below to assign it</p>
-		</div>
-
 		<!-- Frame grid -->
 		<div v-if="frames.length" class="frame-grid">
 			<div
 				v-for="frame in frames"
 				:key="frame.id"
 				class="frame-thumb"
-				:class="{ selectable: !!assigningCardId || !!assigningTier }"
-				@click="selectFrame(frame)"
+				:class="{ active: activeFrameId === frame.id }"
+				@click.stop="toggleFrame(frame.id)"
 			>
 				<img :src="frame.base64" alt="Frame" />
 				<span class="frame-label">{{ frame.tier }}</span>
+
+				<!-- Inline assignment panel -->
+				<div
+					v-if="activeFrameId === frame.id && cards.length"
+					class="assign-panel"
+					:class="placement"
+					@click.stop
+				>
+					<div v-if="tierCounts.length" class="assign-group">
+						<span class="assign-group-label">Assign to tier</span>
+						<div class="assign-chips">
+							<button
+								v-for="tier in tierCounts"
+								:key="tier.name"
+								class="assign-chip tier-chip"
+								:style="{ '--chip-color': tier.color }"
+								@click="assignToTier(frame, tier.name)"
+							>
+								{{ tier.name }} ({{ tier.count }})
+							</button>
+						</div>
+					</div>
+					<div class="assign-group">
+						<span class="assign-group-label">Assign to card</span>
+						<div class="assign-chips">
+							<button
+								v-for="card in cards"
+								:key="card.id"
+								class="assign-chip"
+								@click="assignToCard(frame, card.id)"
+							>
+								{{ card.name }}
+							</button>
+						</div>
+					</div>
+				</div>
 			</div>
 		</div>
 
@@ -202,75 +215,26 @@ function selectFrame(frame: StoredFrame) {
 	cursor: not-allowed;
 }
 
-.assign-section {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-}
-
-.assign-label {
-	font-size: 12px;
-	color: #a0a0a8;
-}
-
-.card-chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-}
-
-.card-chip {
-	padding: 4px 10px;
-	border-radius: 4px;
-	border: 1px solid #333;
-	background: transparent;
-	color: #a0a0a8;
-	cursor: pointer;
-	font-size: 11px;
-}
-
-.card-chip.active {
-	border-color: #d4a832;
-	color: #d4a832;
-	background: rgba(212, 168, 50, 0.1);
-}
-
-.tier-chip {
-	border-color: var(--chip-color);
-	color: var(--chip-color);
-}
-
-.tier-chip.active {
-	border-color: var(--chip-color);
-	color: var(--chip-color);
-	background: color-mix(in srgb, var(--chip-color) 15%, transparent);
-}
-
-.assign-hint {
-	font-size: 11px;
-	color: #d4a832;
-	margin: 0;
-}
-
 .frame-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
 	gap: 8px;
 }
 
 .frame-thumb {
 	position: relative;
 	border-radius: 6px;
-	overflow: hidden;
+	overflow: visible;
 	aspect-ratio: 2/3;
 	border: 2px solid #2a2a30;
-}
-
-.frame-thumb.selectable {
 	cursor: pointer;
 }
 
-.frame-thumb.selectable:hover {
+.frame-thumb:hover {
+	border-color: #555;
+}
+
+.frame-thumb.active {
 	border-color: #d4a832;
 }
 
@@ -278,17 +242,87 @@ function selectFrame(frame: StoredFrame) {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
+	border-radius: 4px;
 }
 
 .frame-label {
 	position: absolute;
 	bottom: 2px;
 	left: 2px;
-	font-size: 8px;
-	padding: 1px 4px;
+	font-size: 9px;
+	padding: 1px 5px;
 	border-radius: 2px;
 	background: rgba(0, 0, 0, 0.7);
 	color: #e4e4e7;
+}
+
+.assign-panel {
+	position: absolute;
+	left: 0;
+	right: 0;
+	z-index: 10;
+	padding: 8px;
+	background: #1a1a1e;
+	border: 1px solid #333;
+	border-radius: 6px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 160px;
+}
+
+.assign-panel.below {
+	top: 100%;
+	margin-top: 4px;
+}
+
+.assign-panel.above {
+	bottom: 100%;
+	margin-bottom: 4px;
+}
+
+.assign-group {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.assign-group-label {
+	font-size: 10px;
+	color: #6b7280;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+
+.assign-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.assign-chip {
+	padding: 3px 8px;
+	border-radius: 4px;
+	border: 1px solid #333;
+	background: transparent;
+	color: #a0a0a8;
+	cursor: pointer;
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+.assign-chip:hover {
+	border-color: #d4a832;
+	color: #d4a832;
+}
+
+.tier-chip {
+	border-color: var(--chip-color);
+	color: var(--chip-color);
+}
+
+.tier-chip:hover {
+	background: color-mix(in srgb, var(--chip-color) 15%, transparent);
 }
 
 .empty-msg {
