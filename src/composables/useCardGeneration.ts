@@ -3,8 +3,13 @@ import type { UnitCard } from '../types/card.types'
 import type { StoredFrame } from '../types/storage.types'
 import { generateUnitIllustration, generateCardFrame } from '../services/gemini.service'
 import { saveFrame } from '../services/storage.service'
+import { TIERS } from '../config/constants'
 import { useGeminiModels } from './useGeminiModels'
 import { persistCard } from '../utils/persistCard'
+
+function getTierHint(tierName: string): string {
+	return TIERS.find(t => t.name === tierName)?.visualHint ?? ''
+}
 
 export interface FrameOptions {
 	environment: string
@@ -124,7 +129,8 @@ export function useCardGeneration() {
 					card.gameSystem,
 					card.userPhotoBase64,
 					imageModel.value,
-					environmentHint
+					environmentHint,
+					getTierHint(card.tier)
 				)
 
 				progressStep++
@@ -164,7 +170,8 @@ export function useCardGeneration() {
 			card.gameSystem,
 			card.userPhotoBase64,
 			imageModel.value,
-			environmentHint
+			environmentHint,
+			getTierHint(card.tier)
 		)
 
 		card.illustrationUrl = illustration

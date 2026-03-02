@@ -8,6 +8,7 @@ import { useTranslation } from './useTranslation'
 import { persistCard } from '../utils/persistCard'
 import { saveSetting, getSetting, getArmy, saveArmy } from '../services/storage.service'
 import type { UnitCard } from '../types/card.types'
+import { getEnvironmentPreset } from '../config/constants'
 
 const ACTIVE_DECK_KEY = 'activeDeckId'
 
@@ -59,8 +60,15 @@ export function useDeckOrchestration() {
 
 	function handleRegenerate(card: UnitCard) {
 		if (!apiKey.value) return
-		const { illustrationHint } = resolveEnvironmentHints()
-		regenerateOne(card, apiKey.value, armyListId.value, illustrationHint)
+
+		// Use the card's frame environment if assigned, otherwise fall back to global
+		let envId = environment.value
+		if (card.frameId) {
+			const frame = frames.value.find(f => f.id === card.frameId)
+			if (frame?.environment) envId = frame.environment
+		}
+		const preset = getEnvironmentPreset(envId)
+		regenerateOne(card, apiKey.value, armyListId.value, preset.illustrationHint)
 	}
 
 	async function handleRestoreArmy(listId: string) {

@@ -30,7 +30,8 @@ export async function generateUnitIllustration(
 	gameSystem: string,
 	userPhotoBase64: string | null,
 	model: string,
-	environmentHint = ''
+	environmentHint = '',
+	tierHint = ''
 ): Promise<string | null> {
 	const ai = new GoogleGenAI({ apiKey })
 
@@ -41,6 +42,7 @@ export async function generateUnitIllustration(
 		'Generate a landscape illustration for a tabletop wargame unit card.',
 		`Unit: ${unitName}, armed with ${weaponNames.join(', ')}.`,
 		`Style: ${aesthetic}, dramatic lighting, painterly, detailed.`,
+		tierHint ? `Visual quality tier: ${tierHint}.` : '',
 		environmentHint ? `Setting: ${environmentHint}.` : '',
 		'The image should be a wide scene showing the unit character or squad.',
 		'Do NOT include any text, logos, borders, or card frames.',
