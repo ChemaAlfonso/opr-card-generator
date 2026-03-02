@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+:root {
+	--card-width: 336px;
+	--card-height: 480px;
+}
+
+body {
+	margin: 0;
+	font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+	background: #0f0f13;
+	color: #e4e4e7;
+	min-height: 100vh;
+}
+
+#app {
+	min-height: 100vh;
+}
+
+@media print {
+	body {
+		background: white;
+		color: black;
+	}
+
+	.no-print {
+		display: none !important;
+	}
+
+	.print-cards {
+		display: grid;
+		grid-template-columns: repeat(3, var(--card-width));
+		gap: 8px;
+		page-break-inside: avoid;
+	}
+}

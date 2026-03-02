@@ -1,0 +1,23 @@
+import type { UnitCard } from './card.types'
+
+export interface StoredArmy {
+	listId: string
+	name: string
+	gameSystem: string
+	pointsLimit: number
+	listPoints: number
+	loadedAt: number
+}
+
+export interface StoredCard extends UnitCard {
+	armyListId: string
+	savedAt: number
+}
+
+export interface StoredFrame {
+	id?: number
+	base64: string
+	gameSystem: string
+	tier: string
+	createdAt: number
+}
