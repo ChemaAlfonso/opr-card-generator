@@ -1,12 +1,19 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import { useArmyList } from './composables/useArmyList'
+import { useDeckOrchestration } from './composables/useDeckOrchestration'
 import { useSidebarState } from './composables/useSidebarState'
 import AppSidebar from './components/AppSidebar.vue'
 import UnitCardFront from './components/UnitCardFront.vue'
 import UnitCardBack from './components/UnitCardBack.vue'
 
 const { cards } = useArmyList()
+const { restoreActiveDeck } = useDeckOrchestration()
 const { collapsed } = useSidebarState()
+
+onMounted(() => {
+	restoreActiveDeck()
+})
 </script>
 
 <template>

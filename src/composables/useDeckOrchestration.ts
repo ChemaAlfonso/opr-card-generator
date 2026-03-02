@@ -5,7 +5,10 @@ import { useCardGeneration } from './useCardGeneration'
 import { useLibrary } from './useLibrary'
 import { useTranslation } from './useTranslation'
 import { persistCard } from '../utils/persistCard'
+import { saveSetting, getSetting } from '../services/storage.service'
 import type { UnitCard } from '../types/card.types'
+
+const ACTIVE_DECK_KEY = 'activeDeckId'
 
 const selectedLanguage = ref<string | null>(null)
 
@@ -13,20 +16,26 @@ export function useDeckOrchestration() {
 	const { apiKey } = useApiKey()
 	const { armyList, cards, loading, error, loadArmy, loadFromJson, reloadData } = useArmyList()
 	const { generating, progress, totalToGenerate, currentUnitName, generateArt, regenerateOne } = useCardGeneration()
-	const { armies, frames, loadingLibrary, refreshLibrary, loadArmyCards, removeArmy } = useLibrary()
+	const { armies, armyBooks, frames, loadingLibrary, refreshLibrary, loadArmyCards, removeArmy, removeArmyBook, refreshSingleArmyBook } = useLibrary()
 	const { translating, translate } = useTranslation()
 
 	const armyName = computed(() => armyList.value?.name ?? '')
 	const armyListId = computed(() => armyList.value?.id ?? undefined)
 	const hasCards = computed(() => cards.value.length > 0)
 
+	function persistActiveDeck(id: string | null) {
+		saveSetting(ACTIVE_DECK_KEY, id)
+	}
+
 	async function loadArmyAndRefresh(urlOrId: string) {
 		await loadArmy(urlOrId)
+		if (armyList.value?.id) persistActiveDeck(armyList.value.id)
 		refreshLibrary()
 	}
 
 	async function loadFromJsonAndRefresh(json: string) {
 		await loadFromJson(json)
+		if (armyList.value?.id) persistActiveDeck(armyList.value.id)
 		refreshLibrary()
 	}
 
@@ -59,11 +68,18 @@ export function useDeckOrchestration() {
 				specialRules: []
 			}
 			cards.value = restoredCards
+			persistActiveDeck(listId)
 		}
 	}
 
 	async function handleRemoveArmy(listId: string) {
+		if (armyListId.value === listId) persistActiveDeck(null)
 		await removeArmy(listId)
+	}
+
+	async function restoreActiveDeck() {
+		const activeDeckId = await getSetting<string>(ACTIVE_DECK_KEY)
+		if (activeDeckId) await handleRestoreArmy(activeDeckId)
 	}
 
 	function handlePersistCard(card: UnitCard) {
@@ -122,6 +138,7 @@ export function useDeckOrchestration() {
 		totalToGenerate,
 		currentUnitName,
 		armies,
+		armyBooks,
 		frames,
 		loadingLibrary,
 		translating,
@@ -138,10 +155,13 @@ export function useDeckOrchestration() {
 		handleRegenerate,
 		handleRestoreArmy,
 		handleRemoveArmy,
+		restoreActiveDeck,
 		handlePersistCard,
 		handleAssignFrame,
 		handleAssignFrameByTier,
 		handleChangeLanguage,
-		handleTranslateCards
+		handleTranslateCards,
+		removeArmyBook,
+		refreshSingleArmyBook
 	}
 }
