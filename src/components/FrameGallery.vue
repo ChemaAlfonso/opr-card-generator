@@ -4,6 +4,7 @@ import type { UnitCard } from '../types/card.types'
 import type { StoredFrame } from '../types/storage.types'
 import { TIERS } from '../config/constants'
 import { useApiKey } from '../composables/useApiKey'
+import { useGeminiModels } from '../composables/useGeminiModels'
 import { useFloatingPosition } from '../composables/useFloatingPosition'
 import { generateCardFrame } from '../services/gemini.service'
 import { saveFrame } from '../services/storage.service'
@@ -14,6 +15,7 @@ const props = defineProps<{
 }>()
 
 const { apiKey } = useApiKey()
+const { imageModel } = useGeminiModels()
 
 const emit = defineEmits<{
 	assignFrame: [cardId: string, frameBase64: string, frameId: number]
@@ -44,7 +46,8 @@ async function handleGenerateFrame() {
 			apiKey.value,
 			firstCard.gameSystem,
 			firstCard.armyName,
-			selectedTier.value
+			selectedTier.value,
+			imageModel.value
 		)
 
 		if (base64) {

@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import type { UnitCard } from '../types/card.types'
 import { generateUnitIllustration } from '../services/gemini.service'
+import { useGeminiModels } from './useGeminiModels'
 import { persistCard } from '../utils/persistCard'
 
 const generating = ref(false)
@@ -9,6 +10,8 @@ const totalToGenerate = ref(0)
 const currentUnitName = ref('')
 
 export function useCardGeneration() {
+	const { imageModel } = useGeminiModels()
+
 	async function generateArt(cards: UnitCard[], apiKey: string, armyListId?: string) {
 		generating.value = true
 		progress.value = 0
@@ -27,7 +30,8 @@ export function useCardGeneration() {
 				card.name,
 				weaponNames,
 				card.gameSystem,
-				card.userPhotoBase64
+				card.userPhotoBase64,
+				imageModel.value
 			)
 
 			card.illustrationUrl = illustration
@@ -54,7 +58,8 @@ export function useCardGeneration() {
 			card.name,
 			weaponNames,
 			card.gameSystem,
-			card.userPhotoBase64
+			card.userPhotoBase64,
+			imageModel.value
 		)
 
 		card.illustrationUrl = illustration

@@ -1,7 +1,5 @@
 import { GoogleGenAI } from '@google/genai'
 import {
-	GEMINI_MODEL,
-	GEMINI_TEXT_MODEL,
 	GAME_SYSTEMS,
 	ILLUSTRATION_ASPECT_RATIO,
 	FRAME_ASPECT_RATIO,
@@ -29,7 +27,8 @@ export async function generateUnitIllustration(
 	unitName: string,
 	weaponNames: string[],
 	gameSystem: string,
-	userPhotoBase64: string | null
+	userPhotoBase64: string | null,
+	model: string
 ): Promise<string | null> {
 	const ai = new GoogleGenAI({ apiKey })
 
@@ -60,7 +59,7 @@ export async function generateUnitIllustration(
 
 	try {
 		const response = await ai.models.generateContent({
-			model: GEMINI_MODEL,
+			model,
 			contents,
 			config: {
 				responseModalities: ['TEXT', 'IMAGE'],
@@ -83,7 +82,8 @@ export async function generateCardFrame(
 	apiKey: string,
 	gameSystem: string,
 	armyName: string,
-	tier: string
+	tier: string,
+	model: string
 ): Promise<string | null> {
 	const ai = new GoogleGenAI({ apiKey })
 
@@ -101,7 +101,7 @@ export async function generateCardFrame(
 
 	try {
 		const response = await ai.models.generateContent({
-			model: GEMINI_MODEL,
+			model,
 			contents: [{ text: promptText }],
 			config: {
 				responseModalities: ['TEXT', 'IMAGE'],
@@ -123,7 +123,8 @@ export async function generateCardFrame(
 export async function translateCardTexts(
 	apiKey: string,
 	cards: UnitCard[],
-	targetLanguage: string
+	targetLanguage: string,
+	model: string
 ): Promise<Map<string, CardTranslation>> {
 	const ai = new GoogleGenAI({ apiKey })
 
@@ -151,7 +152,7 @@ export async function translateCardTexts(
 
 	try {
 		const response = await ai.models.generateContent({
-			model: GEMINI_TEXT_MODEL,
+			model,
 			contents: [{ text: prompt }],
 		})
 
