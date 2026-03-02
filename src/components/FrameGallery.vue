@@ -94,6 +94,11 @@ function handleClickOutside(e: MouseEvent) {
 	}
 }
 
+async function updateFrameEnvironment(frame: StoredFrame, env: string) {
+	await saveFrame({ ...frame, environment: env || undefined })
+	emit('refreshFrames')
+}
+
 function resolveEnvironmentLabel(env?: string): string | null {
 	if (!env) return null
 	return ENVIRONMENT_PRESETS.find(p => p.id === env)?.label ?? env
@@ -160,6 +165,18 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 					:class="placement"
 					@click.stop
 				>
+					<div class="assign-group">
+						<span class="assign-group-label">Environment</span>
+						<select
+							class="frame-env-select"
+							:value="frame.environment ?? 'auto'"
+							@change="updateFrameEnvironment(frame, ($event.target as HTMLSelectElement).value)"
+						>
+							<option v-for="preset in ENVIRONMENT_PRESETS" :key="preset.id" :value="preset.id">
+								{{ preset.label }}
+							</option>
+						</select>
+					</div>
 					<div v-if="tierCounts.length" class="assign-group">
 						<span class="assign-group-label">Assign to tier</span>
 						<div class="assign-chips">
@@ -309,6 +326,16 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 	border-radius: 2px;
 	background: rgba(0, 0, 0, 0.7);
 	color: #9ca3af;
+}
+
+.frame-env-select {
+	width: 100%;
+	padding: 4px 8px;
+	border-radius: 4px;
+	border: 1px solid #333;
+	background: #2a2a30;
+	color: #e4e4e7;
+	font-size: 11px;
 }
 
 .assign-panel {
