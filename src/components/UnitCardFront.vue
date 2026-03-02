@@ -14,6 +14,11 @@ const { currentUnitName } = useCardGeneration()
 
 const isGenerating = computed(() => !props.card.illustrationUrl && currentUnitName.value === props.card.name)
 
+const toughValue = computed(() => {
+	const rule = props.card.rules.find(r => /^Tough\(\d+\)$/i.test(r.label))
+	return rule ? rule.label.match(/\d+/)?.[0] ?? null : null
+})
+
 const activeTranslation = computed(() => {
 	return props.card.activeLanguage ? props.card.translations[props.card.activeLanguage] : null
 })
@@ -74,8 +79,9 @@ const displayRules = computed(() => {
 
 		<!-- Stats row -->
 		<div class="stats-row" :class="{ overlay: hasFrame }">
-			<span class="stat-badge">Q: {{ card.quality }}+</span>
-			<span class="stat-badge">D: {{ card.defense }}+</span>
+			<span class="stat-badge">Quality {{ card.quality }}+</span>
+			<span class="stat-badge">Defense {{ card.defense }}+</span>
+			<span v-if="toughValue" class="stat-badge">Tough {{ toughValue }}</span>
 			<span v-if="card.size > 1" class="stat-badge">x{{ card.size }}</span>
 		</div>
 
