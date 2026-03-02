@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import type { StoredArmy } from '../types/storage.types'
 import { GAME_SYSTEMS } from '../config/constants'
+import ConfirmModal from './ConfirmModal.vue'
 
 defineProps<{
 	armies: StoredArmy[]
@@ -11,6 +13,19 @@ const emit = defineEmits<{
 	restore: [listId: string]
 	remove: [listId: string]
 }>()
+
+const pendingRemove = ref<StoredArmy | null>(null)
+
+function requestRemove(army: StoredArmy) {
+	pendingRemove.value = army
+}
+
+function confirmRemove() {
+	if (pendingRemove.value) {
+		emit('remove', pendingRemove.value.listId)
+		pendingRemove.value = null
+	}
+}
 
 function formatDate(ts: number): string {
 	return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
@@ -44,11 +59,21 @@ function systemName(gs: string): string {
 						&middot; {{ formatDate(army.loadedAt) }}
 					</span>
 				</div>
-				<button class="btn-delete" @click.stop="emit('remove', army.listId)">
+				<button class="btn-delete" @click.stop="requestRemove(army)">
 					&times;
 				</button>
 			</div>
 		</div>
+
+		<ConfirmModal
+			v-if="pendingRemove"
+			title="Delete Army"
+			:message="`Delete &quot;${pendingRemove.name}&quot;? All saved cards and illustrations for this army will be lost.`"
+			confirm-label="Delete"
+			danger
+			@confirm="confirmRemove"
+			@cancel="pendingRemove = null"
+		/>
 	</div>
 </template>
 

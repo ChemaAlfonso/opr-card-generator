@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { ChevronRight, ChevronDown, RefreshCw, Trash2 } from 'lucide-vue-next'
 import KebabMenu from './KebabMenu.vue'
+import ConfirmModal from './ConfirmModal.vue'
 import type { MenuItem } from './KebabMenu.vue'
 import type { StoredArmyBook } from '../types/storage.types'
 import { GAME_SYSTEMS } from '../config/constants'
@@ -17,6 +18,7 @@ const emit = defineEmits<{
 }>()
 
 const expandedBookId = ref<string | null>(null)
+const pendingRemove = ref<StoredArmyBook | null>(null)
 
 const menuItems: MenuItem[] = [
 	{ key: 'refresh', label: 'Refresh', icon: RefreshCw },
@@ -29,7 +31,14 @@ function toggleExpand(id: string) {
 
 function onMenuSelect(key: string, book: StoredArmyBook) {
 	if (key === 'refresh') emit('refresh', book.id, book.gameSystem)
-	if (key === 'delete') emit('remove', book.id)
+	if (key === 'delete') pendingRemove.value = book
+}
+
+function confirmRemove() {
+	if (pendingRemove.value) {
+		emit('remove', pendingRemove.value.id)
+		pendingRemove.value = null
+	}
 }
 
 function formatDate(ts: number): string {
@@ -82,6 +91,16 @@ function systemName(gs: string): string {
 				</Transition>
 			</div>
 		</div>
+
+		<ConfirmModal
+			v-if="pendingRemove"
+			title="Delete Army Book"
+			:message="`Delete &quot;${pendingRemove.name}&quot;? The cached rules will be removed.`"
+			confirm-label="Delete"
+			danger
+			@confirm="confirmRemove"
+			@cancel="pendingRemove = null"
+		/>
 	</div>
 </template>
 
