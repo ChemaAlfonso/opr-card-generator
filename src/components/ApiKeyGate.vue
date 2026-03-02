@@ -17,8 +17,8 @@ async function submit() {
 	<div class="gate-overlay">
 		<div class="gate-card">
 			<div class="gate-brand">
-				<span class="brand-icon">OPR</span>
-				<span class="brand-text">Card Generator</span>
+				<img src="/favicon.svg" alt="OPR" class="brand-logo" />
+				<span class="brand-text">OPR Card Generator</span>
 			</div>
 
 			<p class="gate-description">
@@ -98,11 +98,9 @@ async function submit() {
 	gap: 12px;
 }
 
-.brand-icon {
-	font-weight: 900;
-	font-size: 20px;
-	letter-spacing: 2px;
-	color: #d4a832;
+.brand-logo {
+	width: 32px;
+	height: 32px;
 }
 
 .brand-text {

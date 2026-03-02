@@ -14,8 +14,8 @@ router.afterEach(() => {
 <template>
 	<aside class="sidebar" :class="{ collapsed }">
 		<div class="sidebar-brand">
-			<span class="brand-icon">{{ collapsed ? 'O' : 'OPR' }}</span>
-			<span v-if="!collapsed" class="brand-text">Card Generator</span>
+			<img src="/favicon.svg" alt="OPR" class="brand-logo" />
+			<span v-if="!collapsed" class="brand-text">OPR Card Generator</span>
 		</div>
 
 		<nav class="sidebar-nav">
@@ -93,14 +93,9 @@ router.afterEach(() => {
 	border-left: none;
 }
 
-.brand-icon {
-	font-weight: 800;
-	font-size: 16px;
-	background: linear-gradient(135deg, #d4a832, #8b6914);
-	-webkit-background-clip: text;
-	-webkit-text-fill-color: transparent;
-	background-clip: text;
-	letter-spacing: 1px;
+.brand-logo {
+	width: 24px;
+	height: 24px;
 	flex-shrink: 0;
 }
 
