@@ -4,7 +4,8 @@ import {
 	ILLUSTRATION_ASPECT_RATIO,
 	FRAME_ASPECT_RATIO,
 	GEMINI_IMAGE_SIZE,
-	TRANSLATION_LANGUAGES
+	TRANSLATION_LANGUAGES,
+	TIERS
 } from '../config/constants'
 import type { UnitCard, CardTranslation } from '../types/card.types'
 
@@ -28,7 +29,8 @@ export async function generateUnitIllustration(
 	weaponNames: string[],
 	gameSystem: string,
 	userPhotoBase64: string | null,
-	model: string
+	model: string,
+	environmentHint = ''
 ): Promise<string | null> {
 	const ai = new GoogleGenAI({ apiKey })
 
@@ -39,10 +41,11 @@ export async function generateUnitIllustration(
 		'Generate a landscape illustration for a tabletop wargame unit card.',
 		`Unit: ${unitName}, armed with ${weaponNames.join(', ')}.`,
 		`Style: ${aesthetic}, dramatic lighting, painterly, detailed.`,
+		environmentHint ? `Setting: ${environmentHint}.` : '',
 		'The image should be a wide scene showing the unit character or squad.',
 		'Do NOT include any text, logos, borders, or card frames.',
 		'Dark or blurred background preferred for compositing.',
-	].join(' ')
+	].filter(Boolean).join(' ')
 
 	const contents: GeminiPart[] = []
 
@@ -83,21 +86,26 @@ export async function generateCardFrame(
 	gameSystem: string,
 	armyName: string,
 	tier: string,
-	model: string
+	model: string,
+	environmentHint = ''
 ): Promise<string | null> {
 	const ai = new GoogleGenAI({ apiKey })
 
 	const system = GAME_SYSTEMS[gameSystem]
 	const aesthetic = system?.aesthetic ?? 'fantasy'
+	const tierDef = TIERS.find(t => t.name === tier)
+	const visualHint = tierDef?.visualHint ?? ''
 
 	const promptText = [
 		`Generate an atmospheric card background for a ${tier.toLowerCase()} tier ${aesthetic} unit card.`,
 		`Army theme: ${armyName}.`,
+		visualHint ? `Tier visual quality: ${visualHint}.` : '',
+		environmentHint ? `Environment: ${environmentHint}.` : '',
 		'Style: moody, atmospheric, textured background with subtle effects.',
 		'Should work as a background behind semi-transparent data overlays.',
 		'Do NOT include any text, characters, units, logos, or card frames.',
 		'Abstract atmospheric texture only.',
-	].join(' ')
+	].filter(Boolean).join(' ')
 
 	try {
 		const response = await ai.models.generateContent({

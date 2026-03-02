@@ -12,6 +12,7 @@ import { saveFrame } from '../services/storage.service'
 const props = defineProps<{
 	cards: UnitCard[]
 	frames: StoredFrame[]
+	environmentHint?: string
 }>()
 
 const { apiKey } = useApiKey()
@@ -47,7 +48,8 @@ async function handleGenerateFrame() {
 			firstCard.gameSystem,
 			firstCard.armyName,
 			selectedTier.value,
-			imageModel.value
+			imageModel.value,
+			props.environmentHint ?? ''
 		)
 
 		if (base64) {

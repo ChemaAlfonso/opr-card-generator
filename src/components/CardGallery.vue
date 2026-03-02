@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { Package, Printer } from 'lucide-vue-next'
 import type { UnitCard } from '../types/card.types'
-import { TRANSLATION_LANGUAGES } from '../config/constants'
+import { TRANSLATION_LANGUAGES, ENVIRONMENT_PRESETS } from '../config/constants'
 import { useApiKey } from '../composables/useApiKey'
 import { exportAllCardsAsZip } from '../utils/exportCard'
 import CardWrapper from './CardWrapper.vue'
@@ -11,12 +11,16 @@ const props = defineProps<{
 	cards: UnitCard[]
 	selectedLanguage: string | null
 	translating: boolean
+	showTierBorders?: boolean
+	environment?: string
 }>()
 
 const emit = defineEmits<{
 	regenerate: [card: UnitCard]
 	'change-language': [lang: string | null]
 	translate: [lang: string]
+	'change-environment': [id: string]
+	'change-tier-borders': [value: boolean]
 }>()
 
 const { apiKey } = useApiKey()
@@ -71,6 +75,24 @@ function printCards() {
 				>
 					{{ translating ? 'Translating...' : 'Retranslate' }}
 				</button>
+				<span class="toolbar-divider" />
+				<select
+					class="lang-select"
+					:value="environment ?? 'auto'"
+					@change="emit('change-environment', ($event.target as HTMLSelectElement).value)"
+				>
+					<option v-for="preset in ENVIRONMENT_PRESETS" :key="preset.id" :value="preset.id">
+						{{ preset.label }}
+					</option>
+				</select>
+				<label class="tier-borders-toggle">
+					<input
+						type="checkbox"
+						:checked="showTierBorders ?? true"
+						@change="emit('change-tier-borders', ($event.target as HTMLInputElement).checked)"
+					/>
+					Tier borders
+				</label>
 			</div>
 			<div class="toolbar-right">
 				<button class="btn-action" :disabled="exporting" @click="handleExport">
@@ -87,6 +109,7 @@ function printCards() {
 				v-for="card in cards"
 				:key="card.id"
 				:card="card"
+				:show-tier-borders="showTierBorders ?? true"
 				@regenerate="emit('regenerate', $event)"
 			/>
 		</div>
@@ -172,6 +195,26 @@ function printCards() {
 .btn-retranslate:disabled {
 	opacity: 0.5;
 	cursor: not-allowed;
+}
+
+.toolbar-divider {
+	width: 1px;
+	height: 20px;
+	background: #333;
+}
+
+.tier-borders-toggle {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 13px;
+	color: #a0a0a8;
+	cursor: pointer;
+	user-select: none;
+}
+
+.tier-borders-toggle input {
+	accent-color: #d4a832;
 }
 
 .btn-action {

@@ -1,5 +1,10 @@
 import type { UnitCard } from './card.types'
 
+export interface DeckConfig {
+	environment: string
+	showTierBorders: boolean
+}
+
 export interface StoredArmy {
 	listId: string
 	name: string
@@ -7,6 +12,7 @@ export interface StoredArmy {
 	pointsLimit: number
 	listPoints: number
 	loadedAt: number
+	deckConfig?: DeckConfig
 }
 
 export interface StoredCard extends UnitCard {

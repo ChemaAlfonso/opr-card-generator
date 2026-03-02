@@ -4,7 +4,7 @@ import type { UnitCard } from '../types/card.types'
 import UnitCardFront from './UnitCardFront.vue'
 import UnitCardBack from './UnitCardBack.vue'
 
-defineProps<{ card: UnitCard }>()
+defineProps<{ card: UnitCard; showTierBorders?: boolean }>()
 
 const flipped = ref(false)
 
@@ -17,7 +17,7 @@ function toggle() {
 	<div class="flip-container" @click="toggle">
 		<div class="flip-inner" :class="{ flipped }">
 			<div class="flip-face flip-front">
-				<UnitCardFront :card="card" />
+				<UnitCardFront :card="card" :show-tier-borders="showTierBorders ?? true" />
 			</div>
 			<div class="flip-face flip-back">
 				<UnitCardBack :card="card" />

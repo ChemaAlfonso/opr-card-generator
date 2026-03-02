@@ -58,6 +58,10 @@ export function saveArmy(army: StoredArmy): Promise<IDBValidKey> {
 	return tx('armies', 'readwrite', store => store.put(army))
 }
 
+export function getArmy(listId: string): Promise<StoredArmy | undefined> {
+	return tx<StoredArmy | undefined>('armies', 'readonly', store => store.get(listId))
+}
+
 export function getAllArmies(): Promise<StoredArmy[]> {
 	return txAll('armies', store => store.getAll())
 }

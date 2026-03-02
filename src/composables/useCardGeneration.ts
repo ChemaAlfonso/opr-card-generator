@@ -12,7 +12,7 @@ const currentUnitName = ref('')
 export function useCardGeneration() {
 	const { imageModel } = useGeminiModels()
 
-	async function generateArt(cards: UnitCard[], apiKey: string, armyListId?: string) {
+	async function generateArt(cards: UnitCard[], apiKey: string, armyListId?: string, environmentHint = '') {
 		generating.value = true
 		progress.value = 0
 		totalToGenerate.value = cards.length
@@ -31,7 +31,8 @@ export function useCardGeneration() {
 				weaponNames,
 				card.gameSystem,
 				card.userPhotoBase64,
-				imageModel.value
+				imageModel.value,
+				environmentHint
 			)
 
 			card.illustrationUrl = illustration
@@ -48,7 +49,7 @@ export function useCardGeneration() {
 		currentUnitName.value = ''
 	}
 
-	async function regenerateOne(card: UnitCard, apiKey: string, armyListId?: string) {
+	async function regenerateOne(card: UnitCard, apiKey: string, armyListId?: string, environmentHint = '') {
 		currentUnitName.value = card.name
 		const weaponNames = card.weapons.map(w => w.name)
 
@@ -59,7 +60,8 @@ export function useCardGeneration() {
 			weaponNames,
 			card.gameSystem,
 			card.userPhotoBase64,
-			imageModel.value
+			imageModel.value,
+			environmentHint
 		)
 
 		card.illustrationUrl = illustration

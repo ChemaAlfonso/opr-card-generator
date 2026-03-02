@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import type { OprArmyList, OprRuleDescription } from '../types/opr.types'
 import type { UnitCard } from '../types/card.types'
+import type { DeckConfig } from '../types/storage.types'
 import { fetchArmyList, fetchArmyBookRules, parseListIdFromUrl, CorsBlockedError } from '../services/opr-api.service'
 import { saveArmy } from '../services/storage.service'
 import { buildCards } from '../utils/buildCards'
@@ -94,7 +95,7 @@ export function useArmyList() {
 		}
 	}
 
-	async function persistArmyAndCards(army: OprArmyList, unitCards: UnitCard[]) {
+	async function persistArmyAndCards(army: OprArmyList, unitCards: UnitCard[], deckConfig?: DeckConfig) {
 		try {
 			await saveArmy({
 				listId: army.id,
@@ -102,7 +103,8 @@ export function useArmyList() {
 				gameSystem: army.gameSystem,
 				pointsLimit: army.pointsLimit,
 				listPoints: army.listPoints,
-				loadedAt: Date.now()
+				loadedAt: Date.now(),
+				...(deckConfig && { deckConfig })
 			})
 		} catch (e) {
 			console.error('Failed to save army:', e)

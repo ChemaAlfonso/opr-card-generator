@@ -12,6 +12,7 @@ import type { MenuItem } from './KebabMenu.vue'
 
 const props = defineProps<{
 	card: UnitCard
+	showTierBorders?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -57,7 +58,7 @@ async function onMenuSelect(key: string) {
 			<KebabMenu :items="menuItems" @select="onMenuSelect" />
 		</div>
 
-		<FlippableCard :card="card" />
+		<FlippableCard :card="card" :show-tier-borders="showTierBorders ?? true" />
 
 		<!-- Hidden back for export capture -->
 		<div class="export-back">

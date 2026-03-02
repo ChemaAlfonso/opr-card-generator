@@ -28,6 +28,7 @@ export interface TierDefinition {
 	minCost: number
 	maxCost: number
 	color: string
+	visualHint: string
 }
 
 export interface BackCardLayout {

@@ -2,10 +2,11 @@ import { computed, ref } from 'vue'
 import { useApiKey } from './useApiKey'
 import { useArmyList } from './useArmyList'
 import { useCardGeneration } from './useCardGeneration'
+import { useDeckConfig } from './useDeckConfig'
 import { useLibrary } from './useLibrary'
 import { useTranslation } from './useTranslation'
 import { persistCard } from '../utils/persistCard'
-import { saveSetting, getSetting } from '../services/storage.service'
+import { saveSetting, getSetting, getArmy, saveArmy } from '../services/storage.service'
 import type { UnitCard } from '../types/card.types'
 
 const ACTIVE_DECK_KEY = 'activeDeckId'
@@ -16,6 +17,7 @@ export function useDeckOrchestration() {
 	const { apiKey } = useApiKey()
 	const { armyList, cards, loading, error, loadArmy, loadFromJson, reloadData } = useArmyList()
 	const { generating, progress, totalToGenerate, currentUnitName, generateArt, regenerateOne } = useCardGeneration()
+	const { environment, showTierBorders, loadFromStored, toStorable, setEnvironment, setShowTierBorders, resolveEnvironmentHints } = useDeckConfig()
 	const { armies, armyBooks, frames, loadingLibrary, refreshLibrary, loadArmyCards, removeArmy, removeArmyBook, refreshSingleArmyBook } = useLibrary()
 	const { translating, translate } = useTranslation()
 
@@ -46,12 +48,14 @@ export function useDeckOrchestration() {
 
 	function handleGenerate() {
 		if (!apiKey.value) return
-		generateArt(cards.value, apiKey.value, armyListId.value)
+		const { illustrationHint } = resolveEnvironmentHints()
+		generateArt(cards.value, apiKey.value, armyListId.value, illustrationHint)
 	}
 
 	function handleRegenerate(card: UnitCard) {
 		if (!apiKey.value) return
-		regenerateOne(card, apiKey.value, armyListId.value)
+		const { illustrationHint } = resolveEnvironmentHints()
+		regenerateOne(card, apiKey.value, armyListId.value, illustrationHint)
 	}
 
 	async function handleRestoreArmy(listId: string) {
@@ -69,7 +73,29 @@ export function useDeckOrchestration() {
 			}
 			cards.value = restoredCards
 			persistActiveDeck(listId)
+
+			const stored = await getArmy(listId)
+			loadFromStored(stored?.deckConfig)
 		}
+	}
+
+	async function persistDeckConfig() {
+		if (!armyListId.value) return
+		const stored = await getArmy(armyListId.value)
+		if (stored) {
+			stored.deckConfig = toStorable()
+			await saveArmy(stored)
+		}
+	}
+
+	function handleSetEnvironment(id: string) {
+		setEnvironment(id)
+		persistDeckConfig()
+	}
+
+	function handleSetShowTierBorders(value: boolean) {
+		setShowTierBorders(value)
+		persistDeckConfig()
 	}
 
 	async function handleRemoveArmy(listId: string) {
@@ -79,7 +105,10 @@ export function useDeckOrchestration() {
 
 	async function restoreActiveDeck() {
 		const activeDeckId = await getSetting<string>(ACTIVE_DECK_KEY)
-		if (activeDeckId) await handleRestoreArmy(activeDeckId)
+		if (activeDeckId) {
+			await handleRestoreArmy(activeDeckId)
+		}
+		refreshLibrary()
 	}
 
 	function handlePersistCard(card: UnitCard) {
@@ -146,6 +175,9 @@ export function useDeckOrchestration() {
 		armyName,
 		armyListId,
 		hasCards,
+		environment,
+		showTierBorders,
+		resolveEnvironmentHints,
 		refreshLibrary,
 		reloadData,
 		loadArmyAndRefresh,
@@ -161,6 +193,8 @@ export function useDeckOrchestration() {
 		handleAssignFrameByTier,
 		handleChangeLanguage,
 		handleTranslateCards,
+		handleSetEnvironment,
+		handleSetShowTierBorders,
 		removeArmyBook,
 		refreshSingleArmyBook
 	}

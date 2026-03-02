@@ -39,12 +39,38 @@ export const GEMINI_TEXT_MODELS: GeminiModelOption[] = [
 	{ id: 'gemini-3.1-pro-preview', name: 'Gemini 3.1 Pro', priceHint: '$2.00/$12.00 per 1M tok' }
 ]
 
+export interface EnvironmentPreset {
+	id: string
+	label: string
+	illustrationHint: string
+	frameHint: string
+}
+
+export const ENVIRONMENT_PRESETS: EnvironmentPreset[] = [
+	{ id: 'auto', label: 'Auto', illustrationHint: '', frameHint: '' },
+	{ id: 'jungle', label: 'Jungle', illustrationHint: 'dense tropical jungle with thick vegetation', frameHint: 'lush jungle vines and foliage' },
+	{ id: 'desert', label: 'Desert', illustrationHint: 'vast arid desert with sand dunes', frameHint: 'sandy desert heat haze and cracked earth' },
+	{ id: 'urban-ruins', label: 'Urban Ruins', illustrationHint: 'destroyed urban cityscape with rubble and ruins', frameHint: 'crumbling concrete and twisted rebar' },
+	{ id: 'snow-ice', label: 'Snow & Ice', illustrationHint: 'frozen tundra with snow and ice', frameHint: 'frost crystals and icy blue tones' },
+	{ id: 'volcanic', label: 'Volcanic', illustrationHint: 'volcanic landscape with lava flows and ash', frameHint: 'molten lava glow and volcanic rock' },
+	{ id: 'swamp', label: 'Swamp', illustrationHint: 'murky swamp with fog and twisted trees', frameHint: 'damp moss and murky water reflections' },
+	{ id: 'space-station', label: 'Space Station', illustrationHint: 'interior of a massive space station or starship', frameHint: 'metallic hull panels and holographic displays' },
+	{ id: 'ancient-temple', label: 'Ancient Temple', illustrationHint: 'ancient stone temple with mystical carvings', frameHint: 'weathered stone carvings and arcane symbols' },
+	{ id: 'underground', label: 'Underground Caverns', illustrationHint: 'deep underground caverns with bioluminescent crystals', frameHint: 'glowing crystals and dark rock formations' }
+]
+
+export const DEFAULT_ENVIRONMENT = 'auto'
+
+export function getEnvironmentPreset(id: string): EnvironmentPreset {
+	return ENVIRONMENT_PRESETS.find(p => p.id === id) ?? ENVIRONMENT_PRESETS[0]!
+}
+
 export const TIERS: TierDefinition[] = [
-	{ name: 'Common', minCost: 0, maxCost: 50, color: '#8b8b8b' },
-	{ name: 'Uncommon', minCost: 51, maxCost: 100, color: '#4ade80' },
-	{ name: 'Rare', minCost: 101, maxCost: 200, color: '#60a5fa' },
-	{ name: 'Epic', minCost: 201, maxCost: 350, color: '#c084fc' },
-	{ name: 'Legendary', minCost: 351, maxCost: Infinity, color: '#fbbf24' }
+	{ name: 'Common', minCost: 0, maxCost: 50, color: '#8b8b8b', visualHint: 'simple, muted, plain, worn edges' },
+	{ name: 'Uncommon', minCost: 51, maxCost: 100, color: '#4ade80', visualHint: 'slightly ornate, subtle green accents' },
+	{ name: 'Rare', minCost: 101, maxCost: 200, color: '#60a5fa', visualHint: 'ornate, blue energy wisps, arcane runes' },
+	{ name: 'Epic', minCost: 201, maxCost: 350, color: '#c084fc', visualHint: 'elaborate, dramatic purple energy, mystical aura' },
+	{ name: 'Legendary', minCost: 351, maxCost: Infinity, color: '#fbbf24', visualHint: 'spectacular, radiant golden glow, divine light, maximum ornamentation' }
 ]
 
 export function getTierForCost(cost: number): TierDefinition {

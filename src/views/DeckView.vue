@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useDeckOrchestration } from '../composables/useDeckOrchestration'
 import UnitList from '../components/UnitList.vue'
 import GenerationProgress from '../components/GenerationProgress.vue'
@@ -19,6 +20,9 @@ const {
 	selectedLanguage,
 	armyName,
 	hasCards,
+	environment,
+	showTierBorders,
+	resolveEnvironmentHints,
 	reloadData,
 	refreshLibrary,
 	handlePhotoUploaded,
@@ -27,8 +31,12 @@ const {
 	handleAssignFrame,
 	handleAssignFrameByTier,
 	handleChangeLanguage,
-	handleTranslateCards
+	handleTranslateCards,
+	handleSetEnvironment,
+	handleSetShowTierBorders
 } = useDeckOrchestration()
+
+const environmentHint = computed(() => resolveEnvironmentHints().frameHint)
 </script>
 
 <template>
@@ -54,9 +62,13 @@ const {
 				:cards="cards"
 				:selected-language="selectedLanguage"
 				:translating="translating"
+				:show-tier-borders="showTierBorders"
+				:environment="environment"
 				@regenerate="handleRegenerate"
 				@change-language="handleChangeLanguage"
 				@translate="handleTranslateCards"
+				@change-environment="handleSetEnvironment"
+				@change-tier-borders="handleSetShowTierBorders"
 			/>
 		</section>
 
@@ -64,6 +76,7 @@ const {
 			<FrameGallery
 				:cards="cards"
 				:frames="frames"
+				:environment-hint="environmentHint"
 				@assign-frame="handleAssignFrame"
 				@assign-frame-by-tier="handleAssignFrameByTier"
 				@refresh-frames="refreshLibrary"

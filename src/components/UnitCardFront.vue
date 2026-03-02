@@ -5,7 +5,9 @@ import type { UnitCard } from '../types/card.types'
 import { useCardTheme } from '../composables/useCardTheme'
 import { useCardGeneration } from '../composables/useCardGeneration'
 
-const props = defineProps<{ card: UnitCard }>()
+const props = withDefaults(defineProps<{ card: UnitCard; showTierBorders?: boolean }>(), {
+	showTierBorders: true
+})
 
 const { isFantasy, hasFrame, tierDef, tierGlow } = useCardTheme(props.card)
 const { currentUnitName } = useCardGeneration()
@@ -53,7 +55,7 @@ const displayRules = computed(() => {
 <template>
 	<div
 		class="card-front"
-		:class="[isFantasy ? 'theme-fantasy' : 'theme-scifi', { 'has-frame': hasFrame }]"
+		:class="[isFantasy ? 'theme-fantasy' : 'theme-scifi', { 'has-frame': hasFrame, 'no-tier-border': !showTierBorders }]"
 		:style="{ '--tier-color': tierDef.color, '--tier-glow': tierGlow }"
 	>
 		<!-- Frame background -->
@@ -185,6 +187,16 @@ const displayRules = computed(() => {
 .has-frame.theme-fantasy,
 .has-frame.theme-scifi {
 	background: none;
+}
+
+.no-tier-border.theme-fantasy {
+	border-color: #3a3020;
+	box-shadow: none;
+}
+
+.no-tier-border.theme-scifi {
+	border-color: #1c2a38;
+	box-shadow: none;
 }
 
 .card-header {
