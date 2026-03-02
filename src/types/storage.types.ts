@@ -14,6 +14,14 @@ export interface StoredCard extends UnitCard {
 	savedAt: number
 }
 
+export interface StoredArmyBook {
+	id: string
+	name: string
+	gameSystem: string
+	specialRules: { id: string; name: string; description: string; hasRating: boolean }[]
+	cachedAt: number
+}
+
 export interface StoredFrame {
 	id?: number
 	base64: string

@@ -116,7 +116,7 @@ export function buildCards(army: OprArmyList, extraRules?: OprRuleDescription[])
 		}
 	}
 
-	return army.units.map(unit => {
+	const cards = army.units.map(unit => {
 		const unitRuleNames = new Set<string>()
 		const allRules: CardRule[] = []
 
@@ -183,4 +183,6 @@ export function buildCards(army: OprArmyList, extraRules?: OprRuleDescription[])
 			activeLanguage: null
 		}
 	})
+
+	return cards.sort((a, b) => b.cost - a.cost)
 }

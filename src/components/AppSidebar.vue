@@ -23,9 +23,9 @@ router.afterEach(() => {
 				<Settings :size="20" />
 				<span v-if="!collapsed" class="nav-label">Settings</span>
 			</router-link>
-			<router-link to="/armies" class="nav-item">
+			<router-link to="/library" class="nav-item">
 				<Library :size="20" />
-				<span v-if="!collapsed" class="nav-label">My Armies</span>
+				<span v-if="!collapsed" class="nav-label">My Library</span>
 			</router-link>
 			<router-link to="/deck" class="nav-item">
 				<Layers :size="20" />

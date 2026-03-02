@@ -1,7 +1,7 @@
-import type { StoredArmy, StoredCard, StoredFrame } from '../types/storage.types'
+import type { StoredArmy, StoredArmyBook, StoredCard, StoredFrame } from '../types/storage.types'
 
 const DB_NAME = 'opr-cards-db'
-const DB_VERSION = 1
+const DB_VERSION = 2
 
 function openDb(): Promise<IDBDatabase> {
 	return new Promise((resolve, reject) => {
@@ -20,6 +20,9 @@ function openDb(): Promise<IDBDatabase> {
 			}
 			if (!db.objectStoreNames.contains('settings')) {
 				db.createObjectStore('settings')
+			}
+			if (!db.objectStoreNames.contains('armyBooks')) {
+				db.createObjectStore('armyBooks', { keyPath: 'id' })
 			}
 		}
 
@@ -105,6 +108,23 @@ export function getAllFrames(): Promise<StoredFrame[]> {
 
 export function deleteFrame(id: number): Promise<undefined> {
 	return tx('frames', 'readwrite', store => store.delete(id))
+}
+
+// Army Books
+export function saveArmyBook(book: StoredArmyBook): Promise<IDBValidKey> {
+	return tx('armyBooks', 'readwrite', store => store.put(book))
+}
+
+export function getArmyBook(id: string): Promise<StoredArmyBook | undefined> {
+	return tx<StoredArmyBook | undefined>('armyBooks', 'readonly', store => store.get(id))
+}
+
+export function getAllArmyBooks(): Promise<StoredArmyBook[]> {
+	return txAll('armyBooks', store => store.getAll())
+}
+
+export function deleteArmyBook(id: string): Promise<undefined> {
+	return tx('armyBooks', 'readwrite', store => store.delete(id))
 }
 
 // Settings

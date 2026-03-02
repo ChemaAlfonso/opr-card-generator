@@ -3,14 +3,18 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 const router = createRouter({
 	history: createWebHashHistory(),
 	routes: [
-		{ path: '/', redirect: '/armies' },
+		{ path: '/', redirect: '/library' },
 		{
 			path: '/settings',
 			component: () => import('./views/SettingsView.vue')
 		},
 		{
+			path: '/library',
+			component: () => import('./views/LibraryView.vue')
+		},
+		{
 			path: '/armies',
-			component: () => import('./views/ArmiesView.vue')
+			redirect: '/library'
 		},
 		{
 			path: '/deck',

@@ -1,5 +1,6 @@
 import { OPR_API_BASE, OPR_ARMY_BOOK_API } from '../config/constants'
 import type { OprArmyList, OprRuleDescription } from '../types/opr.types'
+import { getArmyBook, saveArmyBook } from './storage.service'
 
 export class CorsBlockedError extends Error {
 	constructor() {
@@ -34,13 +35,35 @@ export async function fetchArmyList(listId: string): Promise<OprArmyList> {
 }
 
 export async function fetchArmyBookRules(armyId: string, gameSystem: string): Promise<OprRuleDescription[]> {
+	const cached = await getArmyBook(armyId).catch(err => {
+		console.warn('Failed to read army book from cache:', err)
+		return undefined
+	})
+	if (cached) return cached.specialRules
+
+	return fetchArmyBookFromApi(armyId, gameSystem)
+}
+
+export async function fetchArmyBookFromApi(armyId: string, gameSystem: string): Promise<OprRuleDescription[]> {
 	const url = `${OPR_ARMY_BOOK_API}/${armyId}?gameSystem=${gameSystem}`
 
 	try {
 		const response = await fetch(url)
 		if (!response.ok) return []
 		const data = await response.json()
-		return data.specialRules ?? []
+		const specialRules: OprRuleDescription[] = data.specialRules ?? []
+
+		await saveArmyBook({
+			id: armyId,
+			name: data.name ?? armyId,
+			gameSystem,
+			specialRules,
+			cachedAt: Date.now()
+		}).catch(err => {
+			console.warn('Failed to cache army book:', err)
+		})
+
+		return specialRules
 	} catch {
 		return []
 	}

@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import type { StoredArmy, StoredFrame } from '../types/storage.types'
+import type { StoredArmy, StoredArmyBook, StoredFrame } from '../types/storage.types'
 import type { UnitCard } from '../types/card.types'
 import {
 	getAllArmies,
@@ -7,10 +7,14 @@ import {
 	deleteArmy,
 	deleteCardsByArmy,
 	getAllFrames,
-	deleteFrame as deleteFrameFromDb
+	deleteFrame as deleteFrameFromDb,
+	getAllArmyBooks,
+	deleteArmyBook as deleteArmyBookFromDb
 } from '../services/storage.service'
+import { fetchArmyBookFromApi } from '../services/opr-api.service'
 
 const armies = ref<StoredArmy[]>([])
+const armyBooks = ref<StoredArmyBook[]>([])
 const frames = ref<StoredFrame[]>([])
 const loadingLibrary = ref(false)
 
@@ -18,12 +22,32 @@ export function useLibrary() {
 	async function refreshLibrary() {
 		loadingLibrary.value = true
 		try {
-			const [armyList, frameList] = await Promise.all([getAllArmies(), getAllFrames()])
+			const [armyList, bookList, frameList] = await Promise.all([
+				getAllArmies(),
+				getAllArmyBooks(),
+				getAllFrames()
+			])
 			armies.value = armyList.sort((a, b) => b.loadedAt - a.loadedAt)
+			armyBooks.value = bookList.sort((a, b) => b.cachedAt - a.cachedAt)
 			frames.value = frameList.sort((a, b) => b.createdAt - a.createdAt)
 		} finally {
 			loadingLibrary.value = false
 		}
+	}
+
+	async function refreshArmyBooks() {
+		const bookList = await getAllArmyBooks()
+		armyBooks.value = bookList.sort((a, b) => b.cachedAt - a.cachedAt)
+	}
+
+	async function removeArmyBook(id: string) {
+		await deleteArmyBookFromDb(id)
+		armyBooks.value = armyBooks.value.filter(b => b.id !== id)
+	}
+
+	async function refreshSingleArmyBook(id: string, gameSystem: string) {
+		await fetchArmyBookFromApi(id, gameSystem)
+		await refreshArmyBooks()
 	}
 
 	async function loadArmyCards(listId: string): Promise<UnitCard[]> {
@@ -50,5 +74,17 @@ export function useLibrary() {
 		frames.value = frames.value.filter(f => f.id !== id)
 	}
 
-	return { armies, frames, loadingLibrary, refreshLibrary, loadArmyCards, removeArmy, removeFrame }
+	return {
+		armies,
+		armyBooks,
+		frames,
+		loadingLibrary,
+		refreshLibrary,
+		refreshArmyBooks,
+		removeArmyBook,
+		refreshSingleArmyBook,
+		loadArmyCards,
+		removeArmy,
+		removeFrame
+	}
 }
