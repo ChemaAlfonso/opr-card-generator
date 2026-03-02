@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Settings, Library, Layers, Menu, PanelLeftClose } from 'lucide-vue-next'
+import { Settings, Library, Layers, Menu, PanelLeftClose, Github } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { useSidebarState } from '../composables/useSidebarState'
 
@@ -32,6 +32,16 @@ router.afterEach(() => {
 				<span v-if="!collapsed" class="nav-label">Deck</span>
 			</router-link>
 		</nav>
+
+		<a
+			href="https://github.com/ChemaAlfonso/opr-card-generator"
+			target="_blank"
+			rel="noopener noreferrer"
+			class="sidebar-github"
+		>
+			<Github :size="16" />
+			<span v-if="!collapsed" class="nav-label">GitHub</span>
+		</a>
 
 		<button class="sidebar-toggle" @click="toggle">
 			<PanelLeftClose v-if="!collapsed" :size="20" />
@@ -136,6 +146,26 @@ router.afterEach(() => {
 
 .nav-label {
 	white-space: nowrap;
+}
+
+.sidebar-github {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 16px;
+	color: #6b7280;
+	text-decoration: none;
+	font-size: 13px;
+	transition: color 0.15s;
+}
+
+.collapsed .sidebar-github {
+	justify-content: center;
+	padding: 10px 0;
+}
+
+.sidebar-github:hover {
+	color: #e4e4e7;
 }
 
 .sidebar-toggle {

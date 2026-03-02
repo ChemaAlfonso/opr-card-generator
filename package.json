@@ -7,6 +7,14 @@
 		"name": "Chema Alfonso",
 		"email": "hola@chemaalfonso.com"
 	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/ChemaAlfonso/opr-card-generator.git"
+	},
+	"bugs": {
+		"url": "https://github.com/ChemaAlfonso/opr-card-generator/issues"
+	},
+	"homepage": "https://github.com/ChemaAlfonso/opr-card-generator#readme",
 	"scripts": {
 		"dev": "vite",
 		"build": "vue-tsc -b && vite build",
