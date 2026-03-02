@@ -4,6 +4,7 @@ import { Package, Printer } from 'lucide-vue-next'
 import type { UnitCard } from '../types/card.types'
 import { TRANSLATION_LANGUAGES } from '../config/constants'
 import { useApiKey } from '../composables/useApiKey'
+import { usePrintMode } from '../composables/usePrintMode'
 import { exportAllCardsAsZip } from '../utils/exportCard'
 import CardWrapper from './CardWrapper.vue'
 
@@ -22,7 +23,9 @@ const emit = defineEmits<{
 }>()
 
 const { apiKey } = useApiKey()
+const { printWithBackgrounds, printWithoutBackgrounds } = usePrintMode()
 const exporting = ref(false)
+const showPrintModal = ref(false)
 
 const hasTranslation = computed(() => {
 	if (!props.selectedLanguage || props.cards.length === 0) return false
@@ -38,8 +41,13 @@ async function handleExport() {
 	}
 }
 
-function printCards() {
-	window.print()
+function handlePrint(withBg: boolean) {
+	showPrintModal.value = false
+	if (withBg) {
+		printWithBackgrounds()
+	} else {
+		printWithoutBackgrounds()
+	}
 }
 </script>
 
@@ -96,11 +104,31 @@ function printCards() {
 					<template v-if="exporting">Generating...</template>
 					<template v-else><Package :size="14" /> Export ZIP</template>
 				</button>
-				<button class="btn-action" @click="printCards">
+				<button class="btn-action" @click="showPrintModal = true">
 					<Printer :size="14" /> Print Cards
 				</button>
 			</div>
 		</div>
+
+		<!-- Print options modal -->
+		<Teleport to="body">
+			<div v-if="showPrintModal" class="print-modal-backdrop" @click.self="showPrintModal = false">
+				<div class="print-modal">
+					<h3 class="print-modal-title">Print Cards</h3>
+					<p class="print-modal-desc">Choose how to print your cards</p>
+					<div class="print-modal-actions">
+						<button class="print-modal-btn primary" @click="handlePrint(true)">
+							With backgrounds
+						</button>
+						<button class="print-modal-btn" @click="handlePrint(false)">
+							Without backgrounds
+						</button>
+					</div>
+					<button class="print-modal-cancel" @click="showPrintModal = false">Cancel</button>
+				</div>
+			</div>
+		</Teleport>
+
 		<div class="gallery-grid">
 			<CardWrapper
 				v-for="card in cards"
@@ -298,5 +326,83 @@ function printCards() {
 	flex-wrap: wrap;
 	gap: 24px;
 	justify-content: center;
+}
+
+.print-modal-backdrop {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.6);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 1000;
+}
+
+.print-modal {
+	background: #1a1a1e;
+	border: 1px solid #333;
+	border-radius: 12px;
+	padding: 24px;
+	min-width: 300px;
+	text-align: center;
+}
+
+.print-modal-title {
+	margin: 0 0 4px;
+	font-size: 16px;
+	font-weight: 700;
+	color: #e4e4e7;
+}
+
+.print-modal-desc {
+	margin: 0 0 20px;
+	font-size: 13px;
+	color: #6b7280;
+}
+
+.print-modal-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.print-modal-btn {
+	padding: 10px 16px;
+	border-radius: 8px;
+	border: 1px solid #333;
+	background: #1a1a1e;
+	color: #e4e4e7;
+	cursor: pointer;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.print-modal-btn:hover {
+	border-color: #d4a832;
+	color: #d4a832;
+}
+
+.print-modal-btn.primary {
+	background: #d4a832;
+	color: #1a1508;
+	border-color: #d4a832;
+}
+
+.print-modal-btn.primary:hover {
+	background: #e0b840;
+}
+
+.print-modal-cancel {
+	margin-top: 12px;
+	padding: 6px 12px;
+	border: none;
+	background: none;
+	color: #6b7280;
+	cursor: pointer;
+	font-size: 13px;
+}
+
+.print-modal-cancel:hover {
+	color: #e4e4e7;
 }
 </style>

@@ -5,9 +5,12 @@ import { computeBackLayout } from '../utils/cardBackLayout'
 import { GAME_SYSTEMS } from '../config/constants'
 import { useCardTheme } from '../composables/useCardTheme'
 
-const props = defineProps<{ card: UnitCard }>()
+const props = withDefaults(defineProps<{ card: UnitCard; plain?: boolean }>(), {
+	plain: false
+})
 
-const { isFantasy, hasFrame, tierDef, tierGlow } = useCardTheme(props.card)
+const { isFantasy, hasFrame: rawHasFrame, tierDef, tierGlow } = useCardTheme(props.card)
+const hasFrame = computed(() => props.plain ? false : rawHasFrame)
 const systemName = GAME_SYSTEMS[props.card.gameSystem]?.name ?? props.card.gameSystem
 
 const layout = computed(() => computeBackLayout(props.card.rules))
@@ -25,7 +28,7 @@ const displayRules = computed(() => {
 <template>
 	<div
 		class="card-back"
-		:class="[isFantasy ? 'theme-fantasy' : 'theme-scifi', { 'has-frame': hasFrame }]"
+		:class="[isFantasy ? 'theme-fantasy' : 'theme-scifi', { 'has-frame': hasFrame, plain }]"
 		:style="{ '--tier-color': tierDef.color, '--tier-glow': tierGlow }"
 	>
 		<!-- Frame background -->
@@ -194,5 +197,36 @@ const displayRules = computed(() => {
 
 .army-name {
 	font-weight: 600;
+}
+
+/* Plain mode: white background, black text, ink-saver for printing */
+.plain {
+	background: #fff !important;
+	box-shadow: none !important;
+	border-color: #ccc !important;
+}
+
+.plain .back-header {
+	border-bottom-color: #ccc !important;
+}
+
+.plain .back-title,
+.plain .rule-name,
+.plain .rule-desc,
+.plain .back-footer,
+.plain .overflow-hint {
+	color: #111 !important;
+	opacity: 1 !important;
+}
+
+.plain .back-footer {
+	border-top-color: #ccc !important;
+}
+
+@media print {
+	.card-back {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
 }
 </style>

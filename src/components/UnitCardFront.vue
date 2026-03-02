@@ -5,11 +5,13 @@ import type { UnitCard } from '../types/card.types'
 import { useCardTheme } from '../composables/useCardTheme'
 import { useCardGeneration } from '../composables/useCardGeneration'
 
-const props = withDefaults(defineProps<{ card: UnitCard; showTierBorders?: boolean }>(), {
-	showTierBorders: true
+const props = withDefaults(defineProps<{ card: UnitCard; showTierBorders?: boolean; plain?: boolean }>(), {
+	showTierBorders: true,
+	plain: false
 })
 
-const { isFantasy, hasFrame, tierDef, tierGlow } = useCardTheme(props.card)
+const { isFantasy, hasFrame: rawHasFrame, tierDef, tierGlow } = useCardTheme(props.card)
+const hasFrame = computed(() => props.plain ? false : rawHasFrame)
 const { currentUnitName } = useCardGeneration()
 
 const isGenerating = computed(() => !props.card.illustrationUrl && currentUnitName.value === props.card.name)
@@ -60,7 +62,7 @@ const displayRules = computed(() => {
 <template>
 	<div
 		class="card-front"
-		:class="[isFantasy ? 'theme-fantasy' : 'theme-scifi', { 'has-frame': hasFrame, 'no-tier-border': !showTierBorders }]"
+		:class="[isFantasy ? 'theme-fantasy' : 'theme-scifi', { 'has-frame': hasFrame, 'no-tier-border': !showTierBorders, plain }]"
 		:style="{ '--tier-color': tierDef.color, '--tier-glow': tierGlow }"
 	>
 		<!-- Frame background -->
@@ -430,4 +432,46 @@ const displayRules = computed(() => {
 
 .theme-fantasy .rules-label { color: #8b6914; }
 .theme-scifi .rules-label { color: #4a6380; }
+
+/* Plain mode: white background, black text, ink-saver for printing */
+.plain {
+	background: #fff !important;
+	box-shadow: none !important;
+	border-color: #ccc !important;
+}
+
+.plain .card-header {
+	background: none !important;
+	border-bottom-color: #ccc !important;
+}
+
+.plain .card-name,
+.plain .card-cost,
+.plain .stat-badge,
+.plain .weapons-table th,
+.plain .weapons-table td,
+.plain .equipment-tag,
+.plain .rules-summary,
+.plain .rules-label {
+	color: #111 !important;
+}
+
+.plain .card-cost,
+.plain .stat-badge,
+.plain .equipment-tag {
+	background: none !important;
+	border-color: #ccc !important;
+}
+
+.plain .art-box {
+	border-color: #ccc !important;
+	background: #f5f5f5 !important;
+}
+
+@media print {
+	.card-front {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+}
 </style>
