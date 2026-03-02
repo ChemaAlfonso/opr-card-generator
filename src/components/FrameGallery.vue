@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted, type ComponentPublicInstance } from 'vue'
 import type { UnitCard } from '../types/card.types'
 import type { StoredFrame } from '../types/storage.types'
 import { TIERS, ENVIRONMENT_PRESETS } from '../config/constants'
@@ -29,6 +29,7 @@ const emit = defineEmits<{
 const generatingFrame = ref(false)
 const selectedTier = ref('Common')
 const activeFrameId = ref<number | null>(null)
+const openSubmenu = ref<'tier' | 'card' | 'env' | null>(null)
 const { placement } = useFloatingPosition(activeFrameId)
 
 const tierCounts = computed(() => {
@@ -71,7 +72,12 @@ async function handleGenerateFrame() {
 
 function toggleFrame(frameId: number | undefined) {
 	if (!frameId) return
-	activeFrameId.value = activeFrameId.value === frameId ? null : frameId
+	if (activeFrameId.value === frameId) {
+		activeFrameId.value = null
+	} else {
+		openSubmenu.value = null
+		activeFrameId.value = frameId
+	}
 }
 
 function assignToTier(frame: StoredFrame, tier: string) {
@@ -92,6 +98,19 @@ function handleClickOutside(e: MouseEvent) {
 	if (!target.closest('.frame-thumb')) {
 		activeFrameId.value = null
 	}
+}
+
+function positionSubmenu(el: Element | ComponentPublicInstance | null) {
+	if (!(el instanceof HTMLElement)) return
+	el.style.top = '0'
+	el.style.bottom = 'auto'
+	nextTick(() => {
+		const rect = el.getBoundingClientRect()
+		if (rect.bottom > window.innerHeight - 8) {
+			el.style.top = 'auto'
+			el.style.bottom = '0'
+		}
+	})
 }
 
 async function updateFrameEnvironment(frame: StoredFrame, env: string) {
@@ -158,50 +177,84 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 					{{ resolveEnvironmentLabel(frame.environment) }}
 				</span>
 
-				<!-- Inline assignment panel -->
+				<!-- Context menu -->
 				<div
 					v-if="activeFrameId === frame.id && cards.length"
 					class="assign-panel"
 					:class="placement"
 					@click.stop
 				>
-					<div class="assign-group">
-						<span class="assign-group-label">Environment</span>
-						<select
-							class="frame-env-select"
-							:value="frame.environment ?? 'auto'"
-							@change="updateFrameEnvironment(frame, ($event.target as HTMLSelectElement).value)"
-						>
-							<option v-for="preset in ENVIRONMENT_PRESETS" :key="preset.id" :value="preset.id">
-								{{ preset.label }}
-							</option>
-						</select>
-					</div>
-					<div v-if="tierCounts.length" class="assign-group">
-						<span class="assign-group-label">Assign to tier</span>
-						<div class="assign-chips">
-							<button
-								v-for="tier in tierCounts"
-								:key="tier.name"
-								class="assign-chip tier-chip"
-								:style="{ '--chip-color': tier.color }"
-								@click="assignToTier(frame, tier.name)"
-							>
-								{{ tier.name }} ({{ tier.count }})
-							</button>
+					<div
+						v-if="tierCounts.length"
+						class="menu-item-wrap"
+						@mouseenter="openSubmenu = 'tier'"
+						@mouseleave="openSubmenu = null"
+					>
+						<button class="menu-item" @click="openSubmenu = openSubmenu === 'tier' ? null : 'tier'">
+							Assign to tier
+							<span class="menu-arrow">&rsaquo;</span>
+						</button>
+						<div v-if="openSubmenu === 'tier'" :ref="positionSubmenu" class="submenu">
+							<div class="submenu-inner">
+								<button
+									v-for="tier in tierCounts"
+									:key="tier.name"
+									class="menu-item"
+									@click="assignToTier(frame, tier.name)"
+								>
+									<span class="tier-dot" :style="{ background: tier.color }" />
+									{{ tier.name }}
+									<span class="menu-detail">{{ tier.count }}</span>
+								</button>
+							</div>
 						</div>
 					</div>
-					<div class="assign-group">
-						<span class="assign-group-label">Assign to card</span>
-						<div class="assign-chips">
-							<button
-								v-for="card in cards"
-								:key="card.id"
-								class="assign-chip"
-								@click="assignToCard(frame, card.id)"
-							>
-								{{ card.name }}
-							</button>
+
+					<div
+						class="menu-item-wrap"
+						@mouseenter="openSubmenu = 'card'"
+						@mouseleave="openSubmenu = null"
+					>
+						<button class="menu-item" @click="openSubmenu = openSubmenu === 'card' ? null : 'card'">
+							Assign to card
+							<span class="menu-arrow">&rsaquo;</span>
+						</button>
+						<div v-if="openSubmenu === 'card'" :ref="positionSubmenu" class="submenu">
+							<div class="submenu-inner">
+								<button
+									v-for="card in cards"
+									:key="card.id"
+									class="menu-item"
+									@click="assignToCard(frame, card.id)"
+								>
+									{{ card.name }}
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<div
+						class="menu-item-wrap"
+						@mouseenter="openSubmenu = 'env'"
+						@mouseleave="openSubmenu = null"
+					>
+						<button class="menu-item" @click="openSubmenu = openSubmenu === 'env' ? null : 'env'">
+							Environment
+							<span class="menu-detail">{{ resolveEnvironmentLabel(frame.environment) ?? 'Auto' }}</span>
+							<span class="menu-arrow">&rsaquo;</span>
+						</button>
+						<div v-if="openSubmenu === 'env'" :ref="positionSubmenu" class="submenu">
+							<div class="submenu-inner">
+								<button
+									v-for="preset in ENVIRONMENT_PRESETS"
+									:key="preset.id"
+									class="menu-item"
+									:class="{ selected: (frame.environment ?? 'auto') === preset.id }"
+									@click="updateFrameEnvironment(frame, preset.id)"
+								>
+									{{ preset.label }}
+								</button>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -328,28 +381,17 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 	color: #9ca3af;
 }
 
-.frame-env-select {
-	width: 100%;
-	padding: 4px 8px;
-	border-radius: 4px;
-	border: 1px solid #333;
-	background: #2a2a30;
-	color: #e4e4e7;
-	font-size: 11px;
-}
-
 .assign-panel {
 	position: absolute;
 	left: 0;
 	right: 0;
 	z-index: 10;
-	padding: 8px;
+	padding: 4px;
 	background: #1a1a1e;
 	border: 1px solid #333;
 	border-radius: 6px;
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
 	min-width: 160px;
 }
 
@@ -363,48 +405,75 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 	margin-bottom: 4px;
 }
 
-.assign-group {
+.menu-item-wrap {
+	position: relative;
+}
+
+.menu-item {
 	display: flex;
-	flex-direction: column;
-	gap: 4px;
-}
-
-.assign-group-label {
-	font-size: 10px;
-	color: #6b7280;
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
-}
-
-.assign-chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px;
-}
-
-.assign-chip {
-	padding: 3px 8px;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	padding: 7px 10px;
+	border: none;
 	border-radius: 4px;
-	border: 1px solid #333;
 	background: transparent;
 	color: #a0a0a8;
+	font-size: 12px;
 	cursor: pointer;
-	font-size: 11px;
+	text-align: left;
 	white-space: nowrap;
 }
 
-.assign-chip:hover {
-	border-color: #d4a832;
+.menu-item:hover {
+	background: #2a2a30;
+	color: #e4e4e7;
+}
+
+.menu-item.selected {
 	color: #d4a832;
 }
 
-.tier-chip {
-	border-color: var(--chip-color);
-	color: var(--chip-color);
+.menu-arrow {
+	margin-left: auto;
+	font-size: 14px;
+	color: #555;
 }
 
-.tier-chip:hover {
-	background: color-mix(in srgb, var(--chip-color) 15%, transparent);
+.menu-detail {
+	margin-left: auto;
+	font-size: 11px;
+	color: #555;
+}
+
+.menu-item .menu-detail + .menu-arrow {
+	margin-left: 4px;
+}
+
+.submenu {
+	position: absolute;
+	left: 100%;
+	padding-left: 6px;
+	z-index: 11;
+}
+
+.submenu-inner {
+	padding: 4px;
+	background: #1a1a1e;
+	border: 1px solid #333;
+	border-radius: 6px;
+	display: flex;
+	flex-direction: column;
+	min-width: 140px;
+	max-height: 240px;
+	overflow-y: auto;
+}
+
+.tier-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	flex-shrink: 0;
 }
 
 .empty-msg {
