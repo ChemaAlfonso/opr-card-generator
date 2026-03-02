@@ -52,7 +52,7 @@ function systemName(gs: string): string {
 
 <template>
 	<div class="book-list">
-		<h3 class="panel-title">Libros guardados</h3>
+		<h3 class="panel-title">Saved Books</h3>
 
 		<div v-if="loading" class="loading-msg">Loading books...</div>
 
