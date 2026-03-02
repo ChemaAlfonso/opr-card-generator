@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Swords } from 'lucide-vue-next'
+import { Loader2, Swords } from 'lucide-vue-next'
 import type { UnitCard } from '../types/card.types'
 import { useCardTheme } from '../composables/useCardTheme'
+import { useCardGeneration } from '../composables/useCardGeneration'
 
 const props = defineProps<{ card: UnitCard }>()
 
 const { isFantasy, hasFrame, tierDef, tierGlow } = useCardTheme(props.card)
+const { currentUnitName } = useCardGeneration()
+
+const isGenerating = computed(() => !props.card.illustrationUrl && currentUnitName.value === props.card.name)
 
 const activeTranslation = computed(() => {
 	return props.card.activeLanguage ? props.card.translations[props.card.activeLanguage] : null
@@ -81,6 +85,10 @@ const displayRules = computed(() => {
 				:alt="card.name"
 				class="art-image"
 			/>
+			<div v-else-if="isGenerating" class="art-generating">
+				<Loader2 :size="28" class="spinner" />
+				<span class="generating-text">Generating...</span>
+			</div>
 			<div v-else class="art-placeholder">
 				<Swords :size="28" class="placeholder-icon" />
 				<span class="placeholder-text">{{ card.name }}</span>
@@ -276,6 +284,30 @@ const displayRules = computed(() => {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
+}
+
+.art-generating {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	opacity: 0.6;
+}
+
+.spinner {
+	animation: spin 1s linear infinite;
+}
+
+.generating-text {
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	color: #d4a832;
+}
+
+@keyframes spin {
+	from { transform: rotate(0deg); }
+	to { transform: rotate(360deg); }
 }
 
 .art-placeholder {
