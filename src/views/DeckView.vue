@@ -37,6 +37,7 @@ const {
 } = useDeckOrchestration()
 
 const environmentHint = computed(() => resolveEnvironmentHints().frameHint)
+const hasAnyArt = computed(() => cards.value.some(c => c.illustrationUrl))
 </script>
 
 <template>
@@ -47,9 +48,12 @@ const environmentHint = computed(() => resolveEnvironmentHints().frameHint)
 				:army-name="armyName"
 				:generating="generating"
 				:reloading="loading"
+				:environment="environment"
+				:has-any-art="hasAnyArt"
 				@photo-uploaded="handlePhotoUploaded"
 				@generate="handleGenerate"
 				@reload-data="reloadData"
+				@change-environment="handleSetEnvironment"
 			/>
 		</section>
 
@@ -57,17 +61,15 @@ const environmentHint = computed(() => resolveEnvironmentHints().frameHint)
 			<GenerationProgress :current="progress" :total="totalToGenerate" :unit-name="currentUnitName" />
 		</section>
 
-		<section class="step">
+		<section v-if="hasAnyArt" class="step">
 			<CardGallery
 				:cards="cards"
 				:selected-language="selectedLanguage"
 				:translating="translating"
 				:show-tier-borders="showTierBorders"
-				:environment="environment"
 				@regenerate="handleRegenerate"
 				@change-language="handleChangeLanguage"
 				@translate="handleTranslateCards"
-				@change-environment="handleSetEnvironment"
 				@change-tier-borders="handleSetShowTierBorders"
 			/>
 		</section>
@@ -76,10 +78,12 @@ const environmentHint = computed(() => resolveEnvironmentHints().frameHint)
 			<FrameGallery
 				:cards="cards"
 				:frames="frames"
+				:environment="environment"
 				:environment-hint="environmentHint"
 				@assign-frame="handleAssignFrame"
 				@assign-frame-by-tier="handleAssignFrameByTier"
 				@refresh-frames="refreshLibrary"
+				@change-environment="handleSetEnvironment"
 			/>
 		</section>
 	</template>

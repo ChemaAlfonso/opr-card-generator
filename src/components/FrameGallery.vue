@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import type { UnitCard } from '../types/card.types'
 import type { StoredFrame } from '../types/storage.types'
-import { TIERS } from '../config/constants'
+import { TIERS, ENVIRONMENT_PRESETS } from '../config/constants'
 import { useApiKey } from '../composables/useApiKey'
 import { useGeminiModels } from '../composables/useGeminiModels'
 import { useFloatingPosition } from '../composables/useFloatingPosition'
@@ -12,6 +12,7 @@ import { saveFrame } from '../services/storage.service'
 const props = defineProps<{
 	cards: UnitCard[]
 	frames: StoredFrame[]
+	environment?: string
 	environmentHint?: string
 }>()
 
@@ -22,6 +23,7 @@ const emit = defineEmits<{
 	assignFrame: [cardId: string, frameBase64: string, frameId: number]
 	assignFrameByTier: [tier: string, frameBase64: string, frameId: number]
 	refreshFrames: []
+	'change-environment': [id: string]
 }>()
 
 const generatingFrame = ref(false)
@@ -57,6 +59,7 @@ async function handleGenerateFrame() {
 				base64,
 				gameSystem: firstCard.gameSystem,
 				tier: selectedTier.value,
+				environment: props.environment,
 				createdAt: Date.now()
 			})
 			emit('refreshFrames')
@@ -91,6 +94,11 @@ function handleClickOutside(e: MouseEvent) {
 	}
 }
 
+function resolveEnvironmentLabel(env?: string): string | null {
+	if (!env) return null
+	return ENVIRONMENT_PRESETS.find(p => p.id === env)?.label ?? env
+}
+
 onMounted(() => document.addEventListener('click', handleClickOutside))
 onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 </script>
@@ -101,11 +109,26 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 
 		<!-- Generate controls -->
 		<div class="gen-controls">
-			<select v-model="selectedTier" class="tier-select">
-				<option v-for="tier in TIERS" :key="tier.name" :value="tier.name">
-					{{ tier.name }}
-				</option>
-			</select>
+			<label class="field-label">
+				<span class="field-label-text">Environment</span>
+				<select
+					class="tier-select"
+					:value="environment ?? 'auto'"
+					@change="emit('change-environment', ($event.target as HTMLSelectElement).value)"
+				>
+					<option v-for="preset in ENVIRONMENT_PRESETS" :key="preset.id" :value="preset.id">
+						{{ preset.label }}
+					</option>
+				</select>
+			</label>
+			<label class="field-label">
+				<span class="field-label-text">Tier</span>
+				<select v-model="selectedTier" class="tier-select">
+					<option v-for="tier in TIERS" :key="tier.name" :value="tier.name">
+						{{ tier.name }}
+					</option>
+				</select>
+			</label>
 			<button
 				class="btn-gen-frame"
 				:disabled="generatingFrame || !apiKey"
@@ -126,6 +149,9 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 			>
 				<img :src="frame.base64" alt="Frame" />
 				<span class="frame-label">{{ frame.tier }}</span>
+				<span v-if="resolveEnvironmentLabel(frame.environment)" class="frame-env-label">
+					{{ resolveEnvironmentLabel(frame.environment) }}
+				</span>
 
 				<!-- Inline assignment panel -->
 				<div
@@ -188,7 +214,20 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 .gen-controls {
 	display: flex;
 	gap: 8px;
-	align-items: center;
+	align-items: flex-end;
+}
+
+.field-label {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.field-label-text {
+	font-size: 10px;
+	color: #6b7280;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
 }
 
 .tier-select {
@@ -259,6 +298,17 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 	border-radius: 2px;
 	background: rgba(0, 0, 0, 0.7);
 	color: #e4e4e7;
+}
+
+.frame-env-label {
+	position: absolute;
+	bottom: 2px;
+	right: 2px;
+	font-size: 9px;
+	padding: 1px 5px;
+	border-radius: 2px;
+	background: rgba(0, 0, 0, 0.7);
+	color: #9ca3af;
 }
 
 .assign-panel {

@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { Package, Printer } from 'lucide-vue-next'
 import type { UnitCard } from '../types/card.types'
-import { TRANSLATION_LANGUAGES, ENVIRONMENT_PRESETS } from '../config/constants'
+import { TRANSLATION_LANGUAGES } from '../config/constants'
 import { useApiKey } from '../composables/useApiKey'
 import { exportAllCardsAsZip } from '../utils/exportCard'
 import CardWrapper from './CardWrapper.vue'
@@ -12,14 +12,12 @@ const props = defineProps<{
 	selectedLanguage: string | null
 	translating: boolean
 	showTierBorders?: boolean
-	environment?: string
 }>()
 
 const emit = defineEmits<{
 	regenerate: [card: UnitCard]
 	'change-language': [lang: string | null]
 	translate: [lang: string]
-	'change-environment': [id: string]
 	'change-tier-borders': [value: boolean]
 }>()
 
@@ -49,16 +47,19 @@ function printCards() {
 	<div class="gallery">
 		<div class="gallery-toolbar no-print">
 			<div class="toolbar-left">
-				<select
-					class="lang-select"
-					:value="selectedLanguage ?? ''"
-					@change="emit('change-language', ($event.target as HTMLSelectElement).value || null)"
-				>
-					<option value="">English</option>
-					<option v-for="lang in TRANSLATION_LANGUAGES" :key="lang.code" :value="lang.code">
-						{{ lang.name }}
-					</option>
-				</select>
+				<label class="field-label">
+					<span class="field-label-text">Language</span>
+					<select
+						class="lang-select"
+						:value="selectedLanguage ?? ''"
+						@change="emit('change-language', ($event.target as HTMLSelectElement).value || null)"
+					>
+						<option value="">English</option>
+						<option v-for="lang in TRANSLATION_LANGUAGES" :key="lang.code" :value="lang.code">
+							{{ lang.name }}
+						</option>
+					</select>
+				</label>
 				<button
 					v-if="selectedLanguage && !hasTranslation"
 					class="btn-translate"
@@ -76,22 +77,18 @@ function printCards() {
 					{{ translating ? 'Translating...' : 'Retranslate' }}
 				</button>
 				<span class="toolbar-divider" />
-				<select
-					class="lang-select"
-					:value="environment ?? 'auto'"
-					@change="emit('change-environment', ($event.target as HTMLSelectElement).value)"
-				>
-					<option v-for="preset in ENVIRONMENT_PRESETS" :key="preset.id" :value="preset.id">
-						{{ preset.label }}
-					</option>
-				</select>
-				<label class="tier-borders-toggle">
-					<input
-						type="checkbox"
-						:checked="showTierBorders ?? true"
-						@change="emit('change-tier-borders', ($event.target as HTMLInputElement).checked)"
-					/>
-					Tier borders
+				<label class="toggle">
+					<span class="toggle-label-text">Tier borders</span>
+					<span class="toggle-switch">
+						<span class="toggle-track" :class="{ active: showTierBorders ?? true }">
+							<input
+								type="checkbox"
+								:checked="showTierBorders ?? true"
+								@change="emit('change-tier-borders', ($event.target as HTMLInputElement).checked)"
+							/>
+							<span class="toggle-thumb" />
+						</span>
+					</span>
 				</label>
 			</div>
 			<div class="toolbar-right">
@@ -125,7 +122,7 @@ function printCards() {
 
 .gallery-toolbar {
 	display: flex;
-	align-items: center;
+	align-items: flex-end;
 	justify-content: space-between;
 	padding-bottom: 16px;
 	position: relative;
@@ -144,8 +141,21 @@ function printCards() {
 .toolbar-left,
 .toolbar-right {
 	display: flex;
-	align-items: center;
+	align-items: flex-end;
 	gap: 8px;
+}
+
+.field-label {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.field-label-text {
+	font-size: 10px;
+	color: #6b7280;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
 }
 
 .lang-select {
@@ -199,22 +209,64 @@ function printCards() {
 
 .toolbar-divider {
 	width: 1px;
-	height: 20px;
+	align-self: stretch;
 	background: #333;
 }
 
-.tier-borders-toggle {
+.toggle {
 	display: flex;
-	align-items: center;
-	gap: 4px;
-	font-size: 13px;
-	color: #a0a0a8;
+	flex-direction: column;
+	gap: 3px;
 	cursor: pointer;
 	user-select: none;
 }
 
-.tier-borders-toggle input {
-	accent-color: #d4a832;
+.toggle-label-text {
+	font-size: 10px;
+	color: #6b7280;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+
+.toggle-switch {
+	display: flex;
+	align-items: center;
+	height: 30px;
+}
+
+.toggle-track {
+	position: relative;
+	width: 36px;
+	height: 20px;
+	border-radius: 10px;
+	background: #333;
+	transition: background 0.15s ease;
+}
+
+.toggle-track.active {
+	background: #d4a832;
+}
+
+.toggle-track input {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+.toggle-thumb {
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: #fff;
+	transition: transform 0.15s ease;
+}
+
+.toggle-track.active .toggle-thumb {
+	transform: translateX(16px);
 }
 
 .btn-action {

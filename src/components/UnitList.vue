@@ -1,20 +1,40 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { UnitCard } from '../types/card.types'
+import { ENVIRONMENT_PRESETS } from '../config/constants'
 import UnitListItem from './UnitListItem.vue'
+import ConfirmModal from './ConfirmModal.vue'
 
 const props = defineProps<{
 	cards: UnitCard[]
 	armyName: string
 	generating: boolean
 	reloading: boolean
+	environment?: string
+	hasAnyArt: boolean
 }>()
 
 const emit = defineEmits<{
 	photoUploaded: [cardId: string, base64: string]
 	generate: []
 	reloadData: []
+	'change-environment': [id: string]
 }>()
+
+const showConfirm = ref(false)
+
+function requestGenerate() {
+	if (props.hasAnyArt) {
+		showConfirm.value = true
+	} else {
+		emit('generate')
+	}
+}
+
+function confirmGenerate() {
+	showConfirm.value = false
+	emit('generate')
+}
 
 const totalPoints = computed(() => props.cards.reduce((sum, c) => sum + c.cost, 0))
 </script>
@@ -44,13 +64,37 @@ const totalPoints = computed(() => props.cards.reduce((sum, c) => sum + c.cost, 
 			/>
 		</div>
 
-		<button
-			class="btn-generate"
-			:disabled="generating"
-			@click="emit('generate')"
-		>
-			{{ generating ? 'Generating...' : 'Generate Card Art' }}
-		</button>
+		<div class="generate-row">
+			<label class="field-label">
+				<span class="field-label-text">Environment</span>
+				<select
+					class="env-select"
+					:value="environment ?? 'auto'"
+					@change="emit('change-environment', ($event.target as HTMLSelectElement).value)"
+				>
+					<option v-for="preset in ENVIRONMENT_PRESETS" :key="preset.id" :value="preset.id">
+						{{ preset.label }}
+					</option>
+				</select>
+			</label>
+			<button
+				class="btn-generate"
+				:disabled="generating"
+				@click="requestGenerate"
+			>
+				{{ generating ? 'Generating...' : 'Generate Card Art' }}
+			</button>
+		</div>
+
+		<ConfirmModal
+			v-if="showConfirm"
+			title="Regenerate all cards?"
+			message="Existing illustrations will be overwritten. Frames are kept separately and won't be lost."
+			confirm-label="Regenerate"
+			danger
+			@confirm="confirmGenerate"
+			@cancel="showConfirm = false"
+		/>
 	</div>
 </template>
 
@@ -112,14 +156,43 @@ const totalPoints = computed(() => props.cards.reduce((sum, c) => sum + c.cost, 
 	gap: 8px;
 }
 
-.btn-generate {
-	padding: 12px 24px;
+.generate-row {
+	display: flex;
+	gap: 8px;
+	align-items: flex-end;
+}
+
+.field-label {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.field-label-text {
+	font-size: 10px;
+	color: #6b7280;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+
+.env-select {
+	padding: 10px 12px;
 	border-radius: 8px;
-	border: none;
+	border: 1px solid #333;
+	background: #1a1a1e;
+	color: #e4e4e7;
+	font-size: 13px;
+}
+
+.btn-generate {
+	flex: 1;
+	padding: 10px 24px;
+	border-radius: 8px;
+	border: 1px solid transparent;
 	background: linear-gradient(135deg, #d4a832, #8b6914);
 	color: #fff;
 	font-weight: 700;
-	font-size: 15px;
+	font-size: 13px;
 	cursor: pointer;
 	text-transform: uppercase;
 	letter-spacing: 0.5px;
