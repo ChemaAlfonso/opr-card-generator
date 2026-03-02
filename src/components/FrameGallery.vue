@@ -6,7 +6,7 @@ import { TIERS, ENVIRONMENT_PRESETS, ENVIRONMENT_CATEGORIES } from '../config/co
 import { useApiKey } from '../composables/useApiKey'
 import { useGeminiModels } from '../composables/useGeminiModels'
 import { useFloatingPosition } from '../composables/useFloatingPosition'
-import { generateCardFrame } from '../services/gemini.service'
+import { generateCardFrame, classifyGeminiError } from '../services/gemini.service'
 import { saveFrame } from '../services/storage.service'
 
 const props = defineProps<{
@@ -16,7 +16,7 @@ const props = defineProps<{
 	environmentHint?: string
 }>()
 
-const { apiKey } = useApiKey()
+const { apiKey, apiError } = useApiKey()
 const { imageModel } = useGeminiModels()
 
 const emit = defineEmits<{
@@ -65,6 +65,8 @@ async function handleGenerateFrame() {
 			})
 			emit('refreshFrames')
 		}
+	} catch (error) {
+		apiError.value = classifyGeminiError(error)
 	} finally {
 		generatingFrame.value = false
 	}

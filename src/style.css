@@ -24,20 +24,20 @@ body {
 	border: 1px solid #2a2a30;
 }
 
+@page {
+	size: A4 landscape;
+	margin: 5mm;
+}
+
 @media print {
 	body {
 		background: white;
 		color: black;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
 	}
 
 	.no-print {
 		display: none !important;
-	}
-
-	.print-cards {
-		display: grid;
-		grid-template-columns: repeat(3, var(--card-width));
-		gap: 8px;
-		page-break-inside: avoid;
 	}
 }

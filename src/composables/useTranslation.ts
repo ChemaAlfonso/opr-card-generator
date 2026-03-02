@@ -1,11 +1,13 @@
 import { ref } from 'vue'
 import type { UnitCard, CardTranslation } from '../types/card.types'
-import { translateCardTexts } from '../services/gemini.service'
+import { translateCardTexts, classifyGeminiError } from '../services/gemini.service'
 import { useGeminiModels } from './useGeminiModels'
+import { useApiKey } from './useApiKey'
 
 export function useTranslation() {
 	const translating = ref(false)
 	const { textModel } = useGeminiModels()
+	const { apiError } = useApiKey()
 
 	async function translate(
 		cards: UnitCard[],
@@ -15,6 +17,9 @@ export function useTranslation() {
 		translating.value = true
 		try {
 			return await translateCardTexts(apiKey, cards, targetLanguage, textModel.value)
+		} catch (error) {
+			apiError.value = classifyGeminiError(error)
+			return new Map()
 		} finally {
 			translating.value = false
 		}
