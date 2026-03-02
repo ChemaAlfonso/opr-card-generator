@@ -4,7 +4,6 @@ import UnitList from '../components/UnitList.vue'
 import GenerationProgress from '../components/GenerationProgress.vue'
 import CardGallery from '../components/CardGallery.vue'
 import FrameGallery from '../components/FrameGallery.vue'
-import ExportControls from '../components/ExportControls.vue'
 
 const {
 	apiKey,
@@ -70,10 +69,6 @@ const {
 				@refresh-frames="refreshLibrary"
 			/>
 		</section>
-
-		<section class="step">
-			<ExportControls :has-cards="hasCards" />
-		</section>
 	</template>
 
 	<template v-else>
@@ -81,7 +76,7 @@ const {
 			<p class="empty-title">No army loaded</p>
 			<p class="empty-hint">
 				Go to
-				<router-link to="/armies" class="empty-link">My Armies</router-link>
+				<router-link to="/library" class="empty-link">My Library</router-link>
 				to load or import an army list.
 			</p>
 		</div>

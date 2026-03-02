@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { Package, Printer } from 'lucide-vue-next'
 import type { UnitCard } from '../types/card.types'
 import { TRANSLATION_LANGUAGES } from '../config/constants'
 import { useApiKey } from '../composables/useApiKey'
+import { exportAllCardsAsZip } from '../utils/exportCard'
 import CardWrapper from './CardWrapper.vue'
 
 const props = defineProps<{
@@ -18,42 +20,67 @@ const emit = defineEmits<{
 }>()
 
 const { apiKey } = useApiKey()
+const exporting = ref(false)
 
 const hasTranslation = computed(() => {
 	if (!props.selectedLanguage || props.cards.length === 0) return false
 	return !!props.cards[0]?.translations[props.selectedLanguage]
 })
+
+async function handleExport() {
+	exporting.value = true
+	try {
+		await exportAllCardsAsZip()
+	} finally {
+		exporting.value = false
+	}
+}
+
+function printCards() {
+	window.print()
+}
 </script>
 
 <template>
 	<div class="gallery">
-		<div class="language-bar">
-			<select
-				class="lang-select"
-				:value="selectedLanguage ?? ''"
-				@change="emit('change-language', ($event.target as HTMLSelectElement).value || null)"
-			>
-				<option value="">English</option>
-				<option v-for="lang in TRANSLATION_LANGUAGES" :key="lang.code" :value="lang.code">
-					{{ lang.name }}
-				</option>
-			</select>
-			<button
-				v-if="selectedLanguage && !hasTranslation"
-				class="btn-translate"
-				:disabled="translating || !apiKey"
-				@click="emit('translate', selectedLanguage)"
-			>
-				{{ translating ? 'Translating...' : 'Translate' }}
-			</button>
-			<button
-				v-else-if="selectedLanguage && hasTranslation"
-				class="btn-retranslate"
-				:disabled="translating || !apiKey"
-				@click="emit('translate', selectedLanguage)"
-			>
-				{{ translating ? 'Translating...' : 'Retranslate' }}
-			</button>
+		<div class="gallery-toolbar no-print">
+			<div class="toolbar-left">
+				<select
+					class="lang-select"
+					:value="selectedLanguage ?? ''"
+					@change="emit('change-language', ($event.target as HTMLSelectElement).value || null)"
+				>
+					<option value="">English</option>
+					<option v-for="lang in TRANSLATION_LANGUAGES" :key="lang.code" :value="lang.code">
+						{{ lang.name }}
+					</option>
+				</select>
+				<button
+					v-if="selectedLanguage && !hasTranslation"
+					class="btn-translate"
+					:disabled="translating || !apiKey"
+					@click="emit('translate', selectedLanguage!)"
+				>
+					{{ translating ? 'Translating...' : 'Translate' }}
+				</button>
+				<button
+					v-else-if="selectedLanguage && hasTranslation"
+					class="btn-retranslate"
+					:disabled="translating || !apiKey"
+					@click="emit('translate', selectedLanguage!)"
+				>
+					{{ translating ? 'Translating...' : 'Retranslate' }}
+				</button>
+			</div>
+			<div class="toolbar-right">
+				<button class="btn-action" :disabled="exporting" @click="handleExport">
+					<template v-if="exporting">Generating...</template>
+					<template v-else><Package :size="14" /> Export ZIP</template>
+				</button>
+				<button class="btn-action" @click="printCards">
+					<Printer :size="14" /> Print Cards
+				</button>
+			</div>
 		</div>
 		<div class="gallery-grid">
 			<CardWrapper
@@ -73,10 +100,29 @@ const hasTranslation = computed(() => {
 	gap: 16px;
 }
 
-.language-bar {
+.gallery-toolbar {
 	display: flex;
-	gap: 8px;
 	align-items: center;
+	justify-content: space-between;
+	padding-bottom: 16px;
+	position: relative;
+}
+
+.gallery-toolbar::after {
+	content: '';
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	height: 1px;
+	background: #2a2a30;
+}
+
+.toolbar-left,
+.toolbar-right {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 }
 
 .lang-select {
@@ -124,6 +170,30 @@ const hasTranslation = computed(() => {
 }
 
 .btn-retranslate:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.btn-action {
+	padding: 8px 16px;
+	border-radius: 8px;
+	border: 1px solid #333;
+	background: #1a1a1e;
+	color: #e4e4e7;
+	cursor: pointer;
+	font-size: 13px;
+	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.btn-action:hover:not(:disabled) {
+	border-color: #d4a832;
+	color: #d4a832;
+}
+
+.btn-action:disabled {
 	opacity: 0.5;
 	cursor: not-allowed;
 }
