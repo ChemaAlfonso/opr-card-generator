@@ -1,5 +1,6 @@
 import { GoogleGenAI } from '@google/genai'
 import {
+	DEFAULT_TEXT_MODEL,
 	GAME_SYSTEMS,
 	ILLUSTRATION_ASPECT_RATIO,
 	FRAME_ASPECT_RATIO,
@@ -12,7 +13,7 @@ import type { UnitCard, CardTranslation } from '../types/card.types'
 export async function validateApiKey(apiKey: string): Promise<boolean> {
 	const ai = new GoogleGenAI({ apiKey })
 	try {
-		await ai.models.get({ model: 'gemini-2.0-flash' })
+		await ai.models.get({ model: DEFAULT_TEXT_MODEL })
 		return true
 	} catch {
 		return false
