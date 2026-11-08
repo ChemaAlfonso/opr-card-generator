@@ -22,19 +22,20 @@ interface GeminiModelOption {
 	priceHint: string
 }
 
-export const DEFAULT_IMAGE_MODEL = 'gemini-3.1-flash-image-preview'
-export const DEFAULT_TEXT_MODEL = 'gemini-2.5-flash-lite'
+export const DEFAULT_IMAGE_MODEL = 'gemini-nano-banana-2.1'
+export const DEFAULT_TEXT_MODEL = 'gemini-3.5-flash-lite'
 
 export const GEMINI_IMAGE_MODELS: GeminiModelOption[] = [
-	{ id: 'gemini-3.1-flash-image-preview', name: 'Gemini 3.1 Flash Image', priceHint: '$0.045/img' },
-	{ id: 'gemini-2.5-flash-image', name: 'Gemini 2.5 Flash Image', priceHint: '$0.039/img' }
+	{ id: 'gemini-3.1-flash-lite-image', name: 'Gemini 3.1 Flash-Lite Image', priceHint: '$0.034/img' },
+	{ id: 'gemini-nano-banana-2.1', name: 'Gemini Nano Banana 2.1', priceHint: '$0.034/img' },
+	{ id: 'gemini-3.1-flash-image', name: 'Gemini 3.1 Flash Image', priceHint: '$0.045/img' }
 ]
 
 export const GEMINI_TEXT_MODELS: GeminiModelOption[] = [
-	{ id: 'gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash-Lite', priceHint: '$0.10/$0.40 per 1M tok' },
-	{ id: 'gemini-3.1-flash-lite-preview', name: 'Gemini 3.1 Flash-Lite', priceHint: '$0.25/$1.50 per 1M tok' },
-	{ id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', priceHint: '$0.30/$2.50 per 1M tok' },
-	{ id: 'gemini-3-flash-preview', name: 'Gemini 3 Flash', priceHint: '$0.50/$3.00 per 1M tok' }
+	{ id: 'gemini-3.1-flash-lite', name: 'Gemini 3.1 Flash-Lite', priceHint: '$0.25/$1.50 per 1M tok' },
+	{ id: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite', priceHint: '$0.30/$2.50 per 1M tok' },
+	{ id: 'gemini-3.6-flash', name: 'Gemini 3.6 Flash', priceHint: '$0.75/$3.75 per 1M tok' },
+	{ id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', priceHint: '$0.75/$3.75 per 1M tok' }
 ]
 
 export interface EnvironmentPreset {

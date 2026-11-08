@@ -48,6 +48,13 @@ function extractImageFromParts(parts: GeminiPart[]): string | null {
 	return null
 }
 
+// Only gemini-3.1-flash-image supports 512px (0.5K); newer models default to 1K ($0.034/img) and reject 512px
+function buildImageConfig(aspectRatio: string, model: string) {
+	return model === 'gemini-3.1-flash-image'
+		? { aspectRatio, imageSize: GEMINI_IMAGE_SIZE }
+		: { aspectRatio }
+}
+
 export async function generateUnitIllustration(
 	apiKey: string,
 	unitName: string,
@@ -93,10 +100,7 @@ export async function generateUnitIllustration(
 			contents,
 			config: {
 				responseModalities: ['TEXT', 'IMAGE'],
-				imageConfig: {
-					aspectRatio: ILLUSTRATION_ASPECT_RATIO,
-					imageSize: GEMINI_IMAGE_SIZE,
-				},
+				imageConfig: buildImageConfig(ILLUSTRATION_ASPECT_RATIO, model),
 			},
 		})
 
@@ -141,10 +145,7 @@ export async function generateCardFrame(
 			contents: [{ text: promptText }],
 			config: {
 				responseModalities: ['TEXT', 'IMAGE'],
-				imageConfig: {
-					aspectRatio: FRAME_ASPECT_RATIO,
-					imageSize: GEMINI_IMAGE_SIZE,
-				},
+				imageConfig: buildImageConfig(FRAME_ASPECT_RATIO, model),
 			},
 		})
 
